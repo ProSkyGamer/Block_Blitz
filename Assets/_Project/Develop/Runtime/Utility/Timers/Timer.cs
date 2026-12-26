@@ -1,0 +1,70 @@
+#region
+
+using Runtime.Utilities.Reactive;
+
+#endregion
+
+namespace Runtime.Utilities.Timers
+{
+    public class Timer : IReadonlyTimer
+    {
+        private readonly ReactiveEvent<int> _secondPassed = new();
+        private readonly ReactiveEvent _finished = new();
+
+        private int _previousSecond;
+
+        public float Duration { get; }
+        public float TimeLeft => Duration - Elapsed;
+        public float Elapsed { get; private set; }
+        public bool IsEndless { get; }
+        public bool IsRunning { get; private set; }
+        public bool IsFinished => IsEndless == false && TimeLeft <= 0f;
+
+        public IReadonlyEvent<int> SecondPassed => _secondPassed;
+        public IReadonlyEvent Finished => _finished;
+
+        public Timer(float duration, bool isEndless = false)
+        {
+            IsEndless = isEndless;
+            Duration = duration;
+        }
+
+        public void Start()
+        {
+            Elapsed = 0f;
+            _previousSecond = (int)Duration;
+            IsRunning = true;
+        }
+
+        public void Stop()
+        {
+            IsRunning = false;
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (IsRunning == false)
+                return;
+
+            Elapsed += deltaTime;
+
+            if (IsEndless)
+                return;
+
+            if (TimeLeft <= 0f)
+            {
+                Elapsed = Duration;
+                IsRunning = false;
+                _finished.Invoke();
+
+                return;
+            }
+
+            if (_previousSecond > (int)TimeLeft)
+            {
+                _previousSecond = (int)TimeLeft;
+                _secondPassed.Invoke(_previousSecond);
+            }
+        }
+    }
+}

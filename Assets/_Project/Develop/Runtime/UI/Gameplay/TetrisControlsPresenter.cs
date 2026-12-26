@@ -1,0 +1,45 @@
+using Runtime.Gameplay.Features.Minigames.Tetris;
+using Runtime.UI.Core;
+using UnityEngine;
+
+namespace Runtime.UI.Gameplay
+{
+    public class TetrisControlsPresenter : IPresenter
+    {
+        private readonly TetrisControlsView _view;
+        private readonly TetrisController _controller;
+
+        public TetrisControlsPresenter(TetrisControlsView view, TetrisController controller)
+        {
+            _view = view;
+            _controller = controller;
+        }
+
+        public void Initialize()
+        {
+            _view.LeftClicked += MoveLeft;
+            _view.RightClicked += MoveRight;
+            _view.DownClicked += MoveDown;
+            _view.DropClicked += Drop;
+            _view.RotateLeftClicked += RotateLeft;
+            _view.RotateRightClicked += RotateRight;
+        }
+
+        public void Dispose()
+        {
+            _view.LeftClicked -= MoveLeft;
+            _view.RightClicked -= MoveRight;
+            _view.DownClicked -= MoveDown;
+            _view.DropClicked -= Drop;
+            _view.RotateLeftClicked -= RotateLeft;
+            _view.RotateRightClicked -= RotateRight;
+        }
+
+        private void MoveLeft() => _controller.Move(Vector2Int.left);
+        private void MoveRight() => _controller.Move(Vector2Int.right);
+        private void MoveDown() => _controller.Move(Vector2Int.down);
+        private void Drop() => _controller.HardDrop();
+        private void RotateLeft() => _controller.Rotate(-1);
+        private void RotateRight() => _controller.Rotate(1);
+    }
+}
