@@ -1,26 +1,24 @@
 #region
 
-using System;
 using UnityEngine;
 
 #endregion
 
 namespace Runtime.Gameplay.Features.Minigames.Tetris
 {
-    [Serializable]
-    public class TetrisSettings
+    [CreateAssetMenu(fileName = "TetrisSettings", menuName = "Configs/Gameplay/Tetris/Settings")]
+    public class TetrisSettings : ScriptableObject
     {
-        [Header("Minigame")] public float MaxGameTime = 60f;
-        public bool IsEndlessTime;
+        [Header("Minigame")] public bool IsEndlessTime;
+        [Min(0.01f)] public float MaxGameTime = 60f;
 
-        [Header("Board")] public FigureData[] Figures;
-        public Vector2Int SpawnPosition = new(4, 18);
+        [Header("Board")] public Vector2Int SpawnPosition = new(4, 18);
         public bool IsDeletingLines = true;
         public bool IsShowingGhost = true;
 
         [Header("Figure")] public bool IsFallingDown = true;
-        public float StepDelay = 1f;
+        [Min(0.01f)] public float StepDelay = 1f;
         public bool IsHasLockDelay = true;
-        public float LockDelay = 0.5f;
+        [Min(0f)] public float LockDelay = 0.5f;
     }
 }

@@ -9,7 +9,8 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris
     public class FigureData
     {
         public FigureType FigureType;
-        public TileColor Color;
-        public Vector2Int[] FigureCells;
+        public TileColor Color = TileColor.Blue;
+        public Vector2Int GridSize = new(4, 4);
+        public Vector2Int[] FigureCells = Array.Empty<Vector2Int>();
     }
 }

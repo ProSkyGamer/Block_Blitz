@@ -13,6 +13,7 @@ namespace Runtime.UI.CommonView
     {
         [SerializeField] private Transform _container;
         [SerializeField] private Image _tilePrefab;
+        [SerializeField] private TileBackground _background = new();
         [SerializeField] private int _maxTiles = 10;
 
         [SerializeField] [Tooltip("From full to almost empty")]
@@ -25,9 +26,13 @@ namespace Runtime.UI.CommonView
         public void Build(int totalSeconds)
         {
             int count = Mathf.Min(_maxTiles, Mathf.CeilToInt((float)totalSeconds / SecondsPerTile));
+            _background.Build(_tilePrefab, count);
 
             while (_tiles.Count < count)
                 _tiles.Add(Instantiate(_tilePrefab, _container));
+
+            for (int i = 0; i < _tiles.Count; i++)
+                _tiles[i].gameObject.SetActive(i < count);
         }
 
         public void SetSeconds(int seconds)

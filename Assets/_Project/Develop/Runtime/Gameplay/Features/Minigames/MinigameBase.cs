@@ -1,5 +1,6 @@
 #region
 
+using System;
 using Runtime.Utilities.Reactive;
 using Runtime.Utilities.Timers;
 
@@ -7,9 +8,10 @@ using Runtime.Utilities.Timers;
 
 namespace Runtime.Gameplay.Features.Minigames
 {
-    public abstract class MinigameBase
+    public abstract class MinigameBase : IDisposable
     {
         private readonly Timer _timer;
+        private readonly IDisposable _timeoutSubscription;
 
         private readonly ReactiveEvent _started = new();
         private readonly ReactiveEvent<GameOverReason, int> _finished = new();
@@ -22,7 +24,12 @@ namespace Runtime.Gameplay.Features.Minigames
         protected MinigameBase(float maxGameTime, bool isEndlessTime)
         {
             _timer = new Timer(maxGameTime, isEndlessTime);
-            _timer.Finished.Subscribe(OnTimeOut);
+            _timeoutSubscription = _timer.Finished.Subscribe(OnTimeOut);
+        }
+
+        public virtual void Dispose()
+        {
+            _timeoutSubscription?.Dispose();
         }
 
         public void StartGame()

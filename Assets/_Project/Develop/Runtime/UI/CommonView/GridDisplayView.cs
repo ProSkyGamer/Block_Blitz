@@ -12,6 +12,7 @@ namespace Runtime.UI.CommonView
     {
         [SerializeField] private GridLayoutGroup _layout;
         [SerializeField] private Image _cellPrefab;
+        [SerializeField] private TileBackground _background = new();
 
         private Image[] _cells;
         private Vector2Int _size;
@@ -31,6 +32,7 @@ namespace Runtime.UI.CommonView
             _layout.startAxis = GridLayoutGroup.Axis.Horizontal;
             _layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             _layout.constraintCount = size.x;
+            _background.Build(_cellPrefab, _cells.Length, size.x);
 
             for (int i = 0; i < _cells.Length; i++)
             {

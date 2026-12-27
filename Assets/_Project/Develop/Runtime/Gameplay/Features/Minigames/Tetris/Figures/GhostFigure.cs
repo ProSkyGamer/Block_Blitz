@@ -1,5 +1,6 @@
 #region
 
+using System;
 using System.Collections.Generic;
 using Runtime.Gameplay.Features.Tiles;
 using UnityEngine;
@@ -8,17 +9,23 @@ using UnityEngine;
 
 namespace Runtime.Gameplay.Features.Minigames.Tetris.Figures
 {
-    public class GhostFigure
+    public class GhostFigure : IDisposable
     {
         private readonly TetrisBoard _board;
         private readonly TetrisSettings _settings;
         private readonly List<Vector2Int> _ghostCells = new();
+        private readonly IDisposable _figureChangedSubscription;
 
         public GhostFigure(TetrisBoard board, TetrisSettings settings)
         {
             _board = board;
             _settings = settings;
-            _board.FigureChanged.Subscribe(Refresh);
+            _figureChangedSubscription = _board.FigureChanged.Subscribe(Refresh);
+        }
+
+        public void Dispose()
+        {
+            _figureChangedSubscription?.Dispose();
         }
 
         private void Refresh()

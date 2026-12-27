@@ -1,5 +1,6 @@
 #region
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Runtime.Gameplay.Features.Minigames.Tetris.Figures;
@@ -12,13 +13,14 @@ using UnityEngine;
 namespace Runtime.Gameplay.Features.Minigames.Tetris
 {
     //TODO create an abstract class from part this
-    public class TetrisController
+    public class TetrisController : IDisposable
     {
         private readonly TetrisBoard _board;
         private readonly FigureSpawner _spawner;
         private readonly FigureFaller _faller;
         private readonly TetrisSettings _settings;
         private readonly List<IBoardRule> _rules;
+        private readonly IDisposable _landedSubscription;
 
         private readonly ReactiveEvent _figureSettled = new();
         private readonly ReactiveEvent _spawnBlocked = new();
@@ -43,7 +45,12 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris
             _settings = settings;
             _rules = rules;
 
-            _faller.Landed.Subscribe(LockFigure);
+            _landedSubscription = _faller.Landed.Subscribe(LockFigure);
+        }
+
+        public void Dispose()
+        {
+            _landedSubscription?.Dispose();
         }
 
         public void Start()

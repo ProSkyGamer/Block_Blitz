@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9521144acd9fd464bbb2418eb0a6c6cc, type: 3}
+  m_Name: TetrisSettings
+  m_EditorClassIdentifier: 
+  IsEndlessTime: 0
+  MaxGameTime: 40
+  SpawnPosition: {x: 4, y: 7}
+  IsDeletingLines: 1
+  IsShowingGhost: 1
+  IsFallingDown: 1
+  StepDelay: 1
+  IsHasLockDelay: 1
+  LockDelay: 0.5

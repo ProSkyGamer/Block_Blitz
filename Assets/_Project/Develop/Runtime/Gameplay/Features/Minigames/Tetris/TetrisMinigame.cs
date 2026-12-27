@@ -1,5 +1,6 @@
 #region
 
+using System;
 using Runtime.Gameplay.Features.Minigames.Tetris.Results;
 
 #endregion
@@ -11,6 +12,8 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris
         private readonly TetrisBoard _board;
         private readonly TetrisController _controller;
         private readonly ITetrisResult _result;
+        private readonly IDisposable _figureSettledSubscription;
+        private readonly IDisposable _spawnBlockedSubscription;
 
         public TetrisMinigame(
             TetrisBoard board,
@@ -23,8 +26,15 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris
             _controller = controller;
             _result = result;
 
-            _controller.FigureSettled.Subscribe(() => Apply(_result.CheckAfterFigure(_board)));
-            _controller.SpawnBlocked.Subscribe(() => Apply(_result.CheckOnSpawnBlocked(_board)));
+            _figureSettledSubscription = _controller.FigureSettled.Subscribe(() => Apply(_result.CheckAfterFigure(_board)));
+            _spawnBlockedSubscription = _controller.SpawnBlocked.Subscribe(() => Apply(_result.CheckOnSpawnBlocked(_board)));
+        }
+
+        public override void Dispose()
+        {
+            _figureSettledSubscription?.Dispose();
+            _spawnBlockedSubscription?.Dispose();
+            base.Dispose();
         }
 
         protected override void OnStart()
