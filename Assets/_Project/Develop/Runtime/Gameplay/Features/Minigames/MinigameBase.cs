@@ -21,9 +21,9 @@ namespace Runtime.Gameplay.Features.Minigames
         public IReadonlyTimer Timer => _timer;
         public bool IsRunning { get; private set; }
 
-        protected MinigameBase(float maxGameTime, bool isEndlessTime)
+        protected MinigameBase(Timer timer)
         {
-            _timer = new Timer(maxGameTime, isEndlessTime);
+            _timer = timer;
             _timeoutSubscription = _timer.Finished.Subscribe(OnTimeOut);
         }
 

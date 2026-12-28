@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Runtime.Gameplay.Features.Minigames.Tetris.Rules;
 using Runtime.Gameplay.Features.Tiles;
 using UnityEngine;
 
@@ -13,13 +15,15 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris.Figures
     {
         private readonly TetrisBoard _board;
         private readonly TetrisSettings _settings;
+        private readonly ILandingPreviewRule[] _previewRules;
         private readonly List<Vector2Int> _ghostCells = new();
         private readonly IDisposable _figureChangedSubscription;
 
-        public GhostFigure(TetrisBoard board, TetrisSettings settings)
+        public GhostFigure(TetrisBoard board, TetrisSettings settings, List<IBoardRule> rules)
         {
             _board = board;
             _settings = settings;
+            _previewRules = rules.OfType<ILandingPreviewRule>().ToArray();
             _figureChangedSubscription = _board.FigureChanged.Subscribe(Refresh);
         }
 
@@ -36,8 +40,14 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris.Figures
                 return;
 
             Vector2Int position = _board.GetDropPosition();
+            if (position == _board.ActiveFigure.Position)
+                return;
 
-            foreach (Vector2Int cell in _board.ActiveFigure.Cells)
+            Vector2Int[] cells = _board.ActiveFigure.Cells;
+            foreach (ILandingPreviewRule rule in _previewRules)
+                (position, cells) = rule.PreviewLanding(_board, position, cells);
+
+            foreach (Vector2Int cell in cells)
             {
                 Vector2Int target = position + cell;
 

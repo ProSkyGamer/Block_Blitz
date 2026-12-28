@@ -19,6 +19,7 @@ namespace Runtime.Utility.ConfigManagement
 
         private readonly Dictionary<Type, string> _configPaths = new()
         {
+            { typeof(GameplayInputConfig), "Configs/Gameplay/GameplayInputConfig" },
             { typeof(TileSpritesConfig), "Configs/Gameplay/TileSpritesConfig" },
             { typeof(AllMinigamesConfigs), "Configs/Gameplay/Minigames/AllMinigamesConfigs" }
         };

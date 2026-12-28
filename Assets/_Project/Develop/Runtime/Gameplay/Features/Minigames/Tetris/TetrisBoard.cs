@@ -117,7 +117,7 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris
         }
 
         // direction: 1 is clockwise, -1 is counterclockwise
-        public bool TryRotate(int direction)
+        public bool TryRotate(int direction, bool allowVerticalKicks = true)
         {
             if (ActiveFigure == null)
                 return false;
@@ -133,6 +133,9 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris
 
             for (int i = 0; i < kicks.GetLength(1); i++)
             {
+                if (!allowVerticalKicks && kicks[row, i].y != 0)
+                    continue;
+
                 Vector2Int position = ActiveFigure.Position + kicks[row, i];
 
                 if (IsValidPosition(cells, position) == false)
@@ -162,20 +165,24 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris
             {
                 Vector2Int position = ActiveFigure.Position + offset;
 
-                if (IsValidPosition(shape.FigureCells, position) == false)
-                    continue;
-
-                ChangeFigure(ActiveFigure,
-                    () =>
-                    {
-                        ActiveFigure.ChangeShape(shape);
-                        ActiveFigure.Position = position;
-                    });
-
-                return true;
+                if (TryTransformFigure(shape, position))
+                    return true;
             }
 
             return false;
+        }
+
+        public bool TryTransformFigure(FigureData shape, Vector2Int position)
+        {
+            if (ActiveFigure == null || !IsValidPosition(shape.FigureCells, position))
+                return false;
+
+            ChangeFigure(ActiveFigure, () =>
+            {
+                ActiveFigure.ChangeShape(shape);
+                ActiveFigure.Position = position;
+            });
+            return true;
         }
 
         public Vector2Int GetDropPosition()
@@ -235,7 +242,7 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris
             NotifyTilesChanged();
         }
 
-        private bool IsCellOccupiedByActiveFigure(Vector2Int position)
+        public bool IsCellOccupiedByActiveFigure(Vector2Int position)
         {
             return ActiveFigure != null &&
                    ActiveFigure.Cells.Any(cell => cell + ActiveFigure.Position == position);

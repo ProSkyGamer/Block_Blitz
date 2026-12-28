@@ -15,10 +15,15 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris.Figures
         public int RotationIndex { get; private set; }
 
         public Figure(FigureData data, Vector2Int position)
+            : this(data, position, (Vector2Int[])data.FigureCells.Clone())
+        {
+        }
+
+        internal Figure(FigureData data, Vector2Int position, Vector2Int[] cells)
         {
             Data = data;
             Position = position;
-            Cells = (Vector2Int[])data.FigureCells.Clone();
+            Cells = cells;
         }
 
         public void ChangeShape(FigureData data)

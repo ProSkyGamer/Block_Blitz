@@ -14,3 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   _minigameConfigs:
   - {fileID: 11400000, guid: 440e599d2b7643cbae4ed192be44155f, type: 2}
+  - {fileID: 11400000, guid: c7eb5ef36f6c3cfe9ad04bbb99f19292, type: 2}
+  - {fileID: 11400000, guid: 4aa956ec6a3993672fa78b472c188574, type: 2}

@@ -1,54 +1,40 @@
 using System;
 using Runtime.Configs.Gameplay;
-using Runtime.Gameplay.Features.Grid;
 using Runtime.Gameplay.Features.Minigames;
-using Runtime.Gameplay.Features.Minigames.Tetris;
-using Runtime.Gameplay.Features.Minigames.Tetris.Figures;
-using Runtime.Gameplay.Features.Minigames.Tetris.Results;
 using Runtime.Gameplay.Infrastructure;
 using Runtime.UI.Gameplay;
 using Runtime.Utility.ConfigManagement;
+using Runtime.Utility.Input;
 using Zenject;
 
 namespace Runtime.Gameplay.Installers
 {
     public sealed class GameplaySceneInstaller : MonoInstaller
     {
+        [InjectOptional] private GameplaySceneArgs _args;
+
         public override void InstallBindings()
         {
-            Container.BindInstance(new GameplaySceneArgs(GameType.Tetris)).IfNotBound();
-            Container.Bind<MinigameConfig>().FromMethod(context =>
+            if (_args == null)
             {
-                GameType gameType = context.Container.Resolve<GameplaySceneArgs>().GameType;
-                return context.Container.Resolve<ConfigProviderService>()
-                    .GetConfig<AllMinigamesConfigs>().GetMinigameConfigBy(gameType);
-            }).AsSingle();
+                _args = new GameplaySceneArgs();
+                Container.BindInstance(_args);
+            }
+
+            GameType gameType = _args.GameType;
+            Container.Bind<GameplayInputConfig>().FromResolveGetter<ConfigProviderService>(
+                provider => provider.GetConfig<GameplayInputConfig>());
+            Container.Bind<IInput>().To<KeyboardMouseInput>().AsSingle();
+            Container.Bind<MinigameConfig>().FromResolveGetter<ConfigProviderService>(
+                provider => provider.GetConfig<AllMinigamesConfigs>().GetMinigameConfigBy(gameType)).AsCached();
+
+            MinigameFactory.InstallBindings(Container, gameType);
             Container.Bind<MinigameFactory>().AsSingle();
-            Container.Bind<MinigameBase>().FromMethod(context =>
-            {
-                MinigameConfig config = context.Container.Resolve<MinigameConfig>();
-                return context.Container.Resolve<MinigameFactory>().Create(config.GameType);
-            }).AsSingle();
+            Container.Bind<MinigameBase>().FromResolveGetter<MinigameFactory>(
+                factory => factory.Create(gameType)).AsCached();
             Container.Bind<IDisposable>().To<MinigameBase>().FromResolve();
 
-            InstallTetrisDependencies();
             InstallUI();
-        }
-
-        private void InstallTetrisDependencies()
-        {
-            Container.Bind<TetrisConfig>().FromResolveGetter<MinigameConfig>(config => (TetrisConfig)config);
-            Container.Bind<GridConfig>().FromResolveGetter<TetrisConfig>(config => config.GridConfig);
-            Container.Bind<TetrisSettings>().FromResolveGetter<TetrisConfig>(config => config.Settings);
-            Container.Bind<TetrisFiguresConfig>().FromResolveGetter<TetrisConfig>(config => config.FiguresConfig);
-            Container.Bind<TilesGrid>().AsSingle();
-            Container.Bind<TetrisBoard>().AsSingle();
-            Container.Bind<IFigureProvider>().To<RandomFigureProvider>().AsSingle();
-            Container.Bind<FigureSpawner>().AsSingle();
-            Container.BindInterfacesAndSelfTo<FigureFaller>().AsSingle();
-            Container.BindInterfacesAndSelfTo<GhostFigure>().AsSingle().NonLazy();
-            Container.BindInterfacesAndSelfTo<TetrisController>().AsSingle();
-            Container.Bind<ITetrisResult>().To<TetrisResult>().AsSingle();
         }
 
         private void InstallUI()

@@ -17,6 +17,7 @@ namespace Runtime.UI.Gameplay
 
         public void Initialize()
         {
+            _view.SetDownVisible(!_controller.DropOnly);
             _view.LeftClicked += MoveLeft;
             _view.RightClicked += MoveRight;
             _view.DownClicked += MoveDown;

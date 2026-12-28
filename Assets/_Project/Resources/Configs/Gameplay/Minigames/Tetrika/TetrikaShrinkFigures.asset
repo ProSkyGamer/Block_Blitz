@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db52d5d85cf54b54ebdb78ce4db623f1, type: 3}
+  m_Name: TetrikaShrinkFigures
+  m_EditorClassIdentifier: 
+  Figures:
+  - FigureType: 0
+    Color: 2
+    GridSize: {x: 4, y: 4}
+    FigureCells:
+    - {x: 0, y: 1}
+    - {x: 0, y: 0}
+    - {x: 0, y: -1}
+    - {x: 0, y: 2}
+  - FigureType: 2
+    Color: 6
+    GridSize: {x: 3, y: 3}
+    FigureCells:
+    - {x: -1, y: 0}
+    - {x: 0, y: 0}
+    - {x: 1, y: 0}
+    - {x: 0, y: -1}
+  - FigureType: 1
+    Color: 8
+    GridSize: {x: 2, y: 2}
+    FigureCells:
+    - {x: 0, y: 1}
+    - {x: 0, y: 0}
+    - {x: 1, y: 0}
+    - {x: 1, y: 1}
+  - FigureType: 5
+    Color: 7
+    GridSize: {x: 3, y: 3}
+    FigureCells:
+    - {x: -1, y: 0}
+    - {x: 0, y: 0}
+    - {x: 0, y: 1}
+    - {x: 1, y: 1}
+  - FigureType: 6
+    Color: 4
+    GridSize: {x: 3, y: 3}
+    FigureCells:
+    - {x: -1, y: 1}
+    - {x: 0, y: 1}
+    - {x: 0, y: 0}
+    - {x: 1, y: 0}
+  - FigureType: 3
+    Color: 5
+    GridSize: {x: 3, y: 3}
+    FigureCells:
+    - {x: 0, y: 1}
+    - {x: 0, y: 0}
+    - {x: 0, y: -1}
+    - {x: 1, y: -1}
+  - FigureType: 0
+    Color: 3
+    GridSize: {x: 3, y: 3}
+    FigureCells:
+    - {x: 0, y: 1}
+    - {x: 0, y: 0}
+    - {x: 0, y: -1}
+    - {x: -1, y: -1}

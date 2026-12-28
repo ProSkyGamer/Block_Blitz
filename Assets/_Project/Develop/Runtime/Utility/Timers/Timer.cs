@@ -11,9 +11,10 @@ namespace Runtime.Utilities.Timers
         private readonly ReactiveEvent<int> _secondPassed = new();
         private readonly ReactiveEvent _finished = new();
 
+        private readonly float _initialDuration;
         private int _previousSecond;
 
-        public float Duration { get; }
+        public float Duration { get; private set; }
         public float TimeLeft => Duration - Elapsed;
         public float Elapsed { get; private set; }
         public bool IsEndless { get; }
@@ -26,19 +27,29 @@ namespace Runtime.Utilities.Timers
         public Timer(float duration, bool isEndless = false)
         {
             IsEndless = isEndless;
-            Duration = duration;
+            _initialDuration = Duration = duration;
         }
 
         public void Start()
         {
+            Duration = _initialDuration;
             Elapsed = 0f;
-            _previousSecond = (int)Duration;
+            _previousSecond = (int)System.Math.Ceiling(Duration);
             IsRunning = true;
         }
 
         public void Stop()
         {
             IsRunning = false;
+        }
+
+        public void AddTime(float seconds)
+        {
+            if (!IsRunning || IsEndless || seconds <= 0f)
+                return;
+
+            Duration += seconds;
+            NotifySecondsChanged();
         }
 
         public void Tick(float deltaTime)
@@ -60,10 +71,16 @@ namespace Runtime.Utilities.Timers
                 return;
             }
 
-            if (_previousSecond > (int)TimeLeft)
+            NotifySecondsChanged();
+        }
+
+        private void NotifySecondsChanged()
+        {
+            int seconds = (int)System.Math.Ceiling(TimeLeft);
+            if (_previousSecond != seconds)
             {
-                _previousSecond = (int)TimeLeft;
-                _secondPassed.Invoke(_previousSecond);
+                _previousSecond = seconds;
+                _secondPassed.Invoke(seconds);
             }
         }
     }

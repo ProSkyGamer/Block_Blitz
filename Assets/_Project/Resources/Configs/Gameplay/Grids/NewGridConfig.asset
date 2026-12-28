@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b9cac06a6ff44398a092acaa0790364c, type: 3}
   m_Name: NewGridConfig
   m_EditorClassIdentifier: 
-  <GridSize>k__BackingField: {x: 9, y: 10}
+  <GridSize>k__BackingField: {x: 9, y: 18}

@@ -1,14 +1,13 @@
-﻿#region
-
-using UnityEngine;
-
-#endregion
-
 namespace Runtime.Utility.Input
 {
     public interface IInput
     {
-        public bool IsInteracted { get; }
-        public Vector3 InteractedPosition { get; }
+        public bool MoveLeft { get; }
+        public bool MoveRight { get; }
+        public bool MoveDown { get; }
+        public bool Drop { get; }
+
+        public bool RotateRight { get; }
+        public bool RotateLeft { get; }
     }
 }

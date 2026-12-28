@@ -1,7 +1,9 @@
 using System;
+using Runtime.Configs.Gameplay;
 using Runtime.UI.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using Zenject;
 
 namespace Runtime.UI.Gameplay
 {
@@ -21,25 +23,18 @@ namespace Runtime.UI.Gameplay
         [SerializeField] private Button _rotateLeftButton;
         [SerializeField] private Button _rotateRightButton;
 
-        private void Awake()
+        [Inject]
+        private void Initialize(GameplayInputConfig config)
         {
-            _leftButton.onClick.AddListener(OnLeft);
-            _rightButton.onClick.AddListener(OnRight);
-            _downButton.onClick.AddListener(OnDown);
-            _dropButton.onClick.AddListener(OnDrop);
-            _rotateLeftButton.onClick.AddListener(OnRotateLeft);
-            _rotateRightButton.onClick.AddListener(OnRotateRight);
+            RepeatingButton.Attach(_leftButton, config.MoveLeft, OnLeft);
+            RepeatingButton.Attach(_rightButton, config.MoveRight, OnRight);
+            RepeatingButton.Attach(_downButton, config.MoveDown, OnDown);
+            RepeatingButton.Attach(_dropButton, config.Drop, OnDrop);
+            RepeatingButton.Attach(_rotateLeftButton, config.RotateLeft, OnRotateLeft);
+            RepeatingButton.Attach(_rotateRightButton, config.RotateRight, OnRotateRight);
         }
 
-        private void OnDestroy()
-        {
-            _leftButton.onClick.RemoveListener(OnLeft);
-            _rightButton.onClick.RemoveListener(OnRight);
-            _downButton.onClick.RemoveListener(OnDown);
-            _dropButton.onClick.RemoveListener(OnDrop);
-            _rotateLeftButton.onClick.RemoveListener(OnRotateLeft);
-            _rotateRightButton.onClick.RemoveListener(OnRotateRight);
-        }
+        public void SetDownVisible(bool visible) => _downButton.gameObject.SetActive(visible);
 
         private void OnLeft() => LeftClicked?.Invoke();
         private void OnRight() => RightClicked?.Invoke();

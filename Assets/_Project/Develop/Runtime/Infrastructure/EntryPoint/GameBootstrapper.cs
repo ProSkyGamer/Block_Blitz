@@ -2,8 +2,6 @@
 
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Runtime.Gameplay.Features.Minigames;
-using Runtime.Gameplay.Infrastructure;
 using Runtime.Utility.ConfigManagement;
 using Runtime.Utility.LoadingScreen;
 using Runtime.Utility.SceneManagement;
@@ -49,8 +47,7 @@ namespace Runtime.Infrastructure.EntryPoint
 
             await _configProvider.LoadAsync(token);
 
-            GameplaySceneArgs args = new(GameType.Tetris);
-            await _sceneSwitcher.ProcessSwitchTo(Scenes.Gameplay, args, token);
+            await _sceneSwitcher.ProcessSwitchTo(Scenes.MainMenu, token: token);
         }
     }
 }

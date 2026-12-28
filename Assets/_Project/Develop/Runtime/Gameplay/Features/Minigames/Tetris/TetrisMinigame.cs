@@ -2,6 +2,8 @@
 
 using System;
 using Runtime.Gameplay.Features.Minigames.Tetris.Results;
+using Runtime.Utilities.Reactive;
+using Runtime.Utilities.Timers;
 
 #endregion
 
@@ -15,15 +17,19 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris
         private readonly IDisposable _figureSettledSubscription;
         private readonly IDisposable _spawnBlockedSubscription;
 
+        public IReadonlyVariable<long> Score { get; }
+
         public TetrisMinigame(
             TetrisBoard board,
             TetrisController controller,
+            TetrisScoreSystem scoreSystem,
             ITetrisResult result,
-            TetrisSettings settings)
-            : base(settings.MaxGameTime, settings.IsEndlessTime)
+            Timer timer)
+            : base(timer)
         {
             _board = board;
             _controller = controller;
+            Score = scoreSystem.Score;
             _result = result;
 
             _figureSettledSubscription = _controller.FigureSettled.Subscribe(() => Apply(_result.CheckAfterFigure(_board)));

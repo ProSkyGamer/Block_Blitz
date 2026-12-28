@@ -14,10 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   IsEndlessTime: 0
   MaxGameTime: 40
-  SpawnPosition: {x: 4, y: 7}
+  SpawnPosition: {x: 4, y: 15}
   IsDeletingLines: 1
   IsShowingGhost: 1
   IsFallingDown: 1
   StepDelay: 1
   IsHasLockDelay: 1
   LockDelay: 0.5
+  BoardRules:
+  - {fileID: 11400000, guid: 213d9ab709cc4c63bba67eddf563784e, type: 2}
+  - {fileID: 11400000, guid: 3fea92002c3443409d2378af713c84c4, type: 2}
+  - {fileID: 11400000, guid: 28b5a69a6b034268997421ab130a641c, type: 2}
+  Scoring:
+    FigureLanding:
+      Enabled: 1
+      Points: 10
+    RowClear:
+      Enabled: 1
+      Points: 100
+    FigureCombine:
+      Enabled: 1
+      Points: 50
+    SoftDrop:
+      Enabled: 0
+      Points: 1
+    HardDrop:
+      Enabled: 0
+      Points: 2
+    MultiRowBonus:
+      Enabled: 0
+      Points: 100

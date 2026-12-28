@@ -31,9 +31,8 @@ namespace Runtime.UI.CommonView
 
             if (_timer.IsEndless) return;
 
-            _view.Build(Mathf.CeilToInt(_timer.Duration));
             _subscriptions.Add(_restarted.Subscribe(OnRestarted));
-            _subscriptions.Add(_timer.SecondPassed.Subscribe(seconds => _view.SetSeconds(seconds + 1)));
+            _subscriptions.Add(_timer.SecondPassed.Subscribe(_view.SetSeconds));
             _subscriptions.Add(_timer.Finished.Subscribe(() => _view.SetSeconds(0)));
             OnRestarted();
         }
@@ -50,7 +49,7 @@ namespace Runtime.UI.CommonView
 
         private void OnRestarted()
         {
-            _view.SetSeconds(Mathf.CeilToInt(_timer.Duration));
+            _view.ResetTimer(Mathf.CeilToInt(_timer.Duration));
         }
     }
 }

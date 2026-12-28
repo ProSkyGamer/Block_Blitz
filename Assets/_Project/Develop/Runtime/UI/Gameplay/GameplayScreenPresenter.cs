@@ -17,6 +17,7 @@ namespace Runtime.UI.Gameplay
 
         public void Initialize()
         {
+            _presenters.Add(_presentersFactory.CreateScorePresenter(_view.ScoreView));
             _presenters.Add(_presentersFactory.CreateBoardPresenter(_view.BoardView));
             _presenters.Add(_presentersFactory.CreateTimerPresenter(_view.TimerView));
             _presenters.Add(_presentersFactory.CreateNextFigurePresenter(_view.NextFigureView));

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 004cc38ab1d51eaa0526a3c7b378efea, type: 3}
+  m_Name: TetrikaSettings
+  m_EditorClassIdentifier: 
+  IsEndlessTime: 1
+  MaxGameTime: 40
+  SpawnPosition: {x: 4, y: 15}
+  IsDeletingLines: 0
+  IsShowingGhost: 1
+  IsFallingDown: 0
+  StepDelay: 1
+  IsHasLockDelay: 0
+  LockDelay: 0.5
+  BoardRules: []
+  Scoring:
+    FigureLanding:
+      Enabled: 1
+      Points: 10
+    RowClear:
+      Enabled: 0
+      Points: 100
+    FigureCombine:
+      Enabled: 1
+      Points: 50
+    SoftDrop:
+      Enabled: 0
+      Points: 1
+    HardDrop:
+      Enabled: 0
+      Points: 2
+    MultiRowBonus:
+      Enabled: 0
+      Points: 100

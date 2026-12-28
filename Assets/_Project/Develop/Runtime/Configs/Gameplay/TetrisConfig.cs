@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Runtime.Configs.Gameplay
 {
     [CreateAssetMenu(fileName = "TetrisConfig", menuName = "Configs/Gameplay/Tetris/TetrisConfig")]
-    public sealed class TetrisConfig : MinigameConfig
+    public class TetrisConfig : MinigameConfig
     {
         [SerializeField] private GridConfig _gridConfig;
         [SerializeField] private TetrisSettings _settings;

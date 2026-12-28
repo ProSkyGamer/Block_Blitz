@@ -7,7 +7,7 @@ namespace Runtime.Gameplay.Infrastructure
     {
         public GameType GameType { get; }
 
-        public GameplaySceneArgs(GameType gameType)
+        public GameplaySceneArgs(GameType gameType = GameType.Tetris)
         {
             GameType = gameType;
         }
