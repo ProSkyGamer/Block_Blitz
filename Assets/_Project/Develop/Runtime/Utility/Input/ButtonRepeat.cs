@@ -9,7 +9,7 @@ namespace Runtime.Utility.Input
 
         public bool Poll(GameplayInputConfig.Binding binding, bool pressed, bool held, double now)
         {
-            if (!held || !binding.EnableRepeat)
+            if (held == false || binding.EnableRepeat == false)
             {
                 _nextRepeat = null;
                 return pressed; // A quick tap can start and end in the same frame.
@@ -21,7 +21,7 @@ namespace Runtime.Utility.Input
                 return true;
             }
 
-            if (!_nextRepeat.HasValue || now < _nextRepeat.Value)
+            if (_nextRepeat.HasValue == false || now < _nextRepeat.Value)
                 return false;
 
             // Keep the cadence across frames without replaying missed actions after a hitch.

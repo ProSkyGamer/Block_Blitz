@@ -1,8 +1,15 @@
+#region
+
+using Runtime.Configs.Gameplay.Rules;
+using Runtime.Gameplay.Features.Minigames.Board;
+using Runtime.Gameplay.Features.Minigames.Board.Rules;
 using Runtime.Utilities.Timers;
+
+#endregion
 
 namespace Runtime.Gameplay.Features.Minigames.Tetris.Rules
 {
-    public sealed class LineTimeBonusRule : ILinesClearedRule
+    public class LineTimeBonusRule : ILinesClearedRule
     {
         private readonly Timer _timer;
         private readonly LineTimeBonusRuleConfig _settings;
@@ -13,7 +20,7 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris.Rules
             _settings = settings;
         }
 
-        public void OnLinesCleared(TetrisBoard board, int count)
+        public void OnLinesCleared(FigureBoard board, int count)
         {
             _timer.AddTime((float)_settings.SecondsPerLine * count);
         }

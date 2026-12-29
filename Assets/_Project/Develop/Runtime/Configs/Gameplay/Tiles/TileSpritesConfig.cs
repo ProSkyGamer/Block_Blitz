@@ -6,7 +6,7 @@ using UnityEngine;
 
 #endregion
 
-namespace Runtime.UI.Gameplay
+namespace Runtime.Configs.Gameplay
 {
     [CreateAssetMenu(menuName = "Configs/UI/TileSpritesConfig", fileName = "TileSpritesConfig")]
     public class TileSpritesConfig : ScriptableObject

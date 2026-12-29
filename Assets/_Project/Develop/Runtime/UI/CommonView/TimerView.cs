@@ -127,12 +127,14 @@ namespace Runtime.UI.CommonView
                     rect.DOPunchScale(new Vector3(0.12f, -0.12f, 0f), 0.14f, 2));
             }
 
-            _bonusAnimation.OnComplete(() =>
-            {
-                _bonusAnimation = null;
-                HideBonusTiles();
-                Render(_seconds);
-            });
+            _bonusAnimation.OnComplete(OnBonusCompleted);
+        }
+
+        private void OnBonusCompleted()
+        {
+            _bonusAnimation = null;
+            HideBonusTiles();
+            Render(_seconds);
         }
 
         private void StopBonus()
@@ -151,15 +153,15 @@ namespace Runtime.UI.CommonView
             }
         }
 
+        public void ChangeVisibility(bool isVisible)
+        {
+            gameObject.SetActive(isVisible);
+        }
+
         private void OnDisable()
         {
             StopBonus();
             Render(_seconds);
-        }
-
-        public void ChangeVisibility(bool isVisible)
-        {
-            gameObject.SetActive(isVisible);
         }
     }
 }

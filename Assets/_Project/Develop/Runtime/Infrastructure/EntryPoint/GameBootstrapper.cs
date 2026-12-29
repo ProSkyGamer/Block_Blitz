@@ -35,7 +35,7 @@ namespace Runtime.Infrastructure.EntryPoint
             RunAsync(Application.exitCancellationToken).Forget();
         }
 
-        private static void SetupAppSettings()
+        private void SetupAppSettings()
         {
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = 60;

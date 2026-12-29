@@ -3,7 +3,7 @@ using Runtime.Utility.SceneManagement;
 
 namespace Runtime.Gameplay.Infrastructure
 {
-    public sealed class GameplaySceneArgs : ISceneArgs
+    public class GameplaySceneArgs : ISceneArgs
     {
         public GameType GameType { get; }
 

@@ -52,7 +52,7 @@ namespace Runtime.Utility.SceneManagement
             sceneBootstrap.Run();
         }
 
-        private static void BindArgs(DiContainer container, ISceneArgs sceneArgs)
+        private void BindArgs(DiContainer container, ISceneArgs sceneArgs)
         {
             if (sceneArgs == null)
                 return;

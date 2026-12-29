@@ -1,30 +1,35 @@
+#region
+
+using Runtime.Configs.Gameplay;
 using Runtime.Gameplay.Features.Grid;
 using Runtime.Gameplay.Features.Minigames;
-using Runtime.Gameplay.Features.Minigames.Tetris;
-using Runtime.Gameplay.Features.Minigames.Tetris.Figures;
+using Runtime.Gameplay.Features.Minigames.Board;
+using Runtime.Gameplay.Features.Minigames.Board.Figures;
 using Runtime.Gameplay.Features.Tiles;
 using Runtime.UI.CommonView;
+
+#endregion
 
 namespace Runtime.UI.Gameplay
 {
     public class GameplayPresentersFactory
     {
         private readonly TilesGrid _grid;
-        private readonly TetrisBoard _board;
-        private readonly TetrisController _controller;
-        private readonly TetrisScoreSystem _scoreSystem;
+        private readonly FigureBoard _board;
+        private readonly BoardController _controller;
+        private readonly BoardScoreSystem _scoreSystem;
         private readonly FigureSpawner _spawner;
         private readonly MinigameBase _minigame;
         private readonly TileSpritesConfig _sprites;
 
         public GameplayPresentersFactory(
             TilesGrid grid,
-            TetrisBoard board,
-            TetrisController controller,
-            TetrisScoreSystem scoreSystem,
+            FigureBoard board,
+            BoardController controller,
             FigureSpawner spawner,
             MinigameBase minigame,
-            TileSpritesConfig sprites)
+            TileSpritesConfig sprites,
+            BoardScoreSystem scoreSystem = null)
         {
             _grid = grid;
             _board = board;
@@ -35,9 +40,12 @@ namespace Runtime.UI.Gameplay
             _sprites = sprites;
         }
 
-        public DoubleTextPresenter<long> CreateScorePresenter(DoubleTextView view)
+        public bool HasScore => _scoreSystem != null;
+        public bool HasCountdown => _minigame.GameTimer.IsEndless == false;
+
+        public DoubleTextPresenter<int> CreateScorePresenter(DoubleTextView view)
         {
-            return new DoubleTextPresenter<long>(view, _scoreSystem.Score, "SCORE");
+            return new DoubleTextPresenter<int>(view, _scoreSystem.Score, "SCORE");
         }
 
         public GridDisplayPresenter<ITile> CreateBoardPresenter(GridDisplayView view)
@@ -47,7 +55,7 @@ namespace Runtime.UI.Gameplay
 
         public TimerPresenter CreateTimerPresenter(TimerView view)
         {
-            return new TimerPresenter(view, _minigame.Timer, _minigame.Started);
+            return new TimerPresenter(view, _minigame.GameTimer, _minigame.Started);
         }
 
         public NextFigurePresenter CreateNextFigurePresenter(GridView view)

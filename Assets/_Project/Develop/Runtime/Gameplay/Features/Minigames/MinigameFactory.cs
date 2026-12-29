@@ -1,18 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Runtime.Configs.Gameplay;
 using Runtime.Gameplay.Features.Grid;
+using Runtime.Gameplay.Features.Minigames.Board;
+using Runtime.Gameplay.Features.Minigames.Board.Figures;
+using Runtime.Gameplay.Features.Minigames.Board.Results;
+using Runtime.Gameplay.Features.Minigames.Board.Rules;
 using Runtime.Gameplay.Features.Minigames.Tetrika;
-using Runtime.Gameplay.Features.Minigames.Tetris;
 using Runtime.Gameplay.Features.Minigames.Tetris.Figures;
-using Runtime.Gameplay.Features.Minigames.Tetris.Results;
 using Runtime.Gameplay.Features.Minigames.Tetris.Rules;
 using Runtime.Utilities.Timers;
 using Zenject;
 
 namespace Runtime.Gameplay.Features.Minigames
 {
-    public sealed class MinigameFactory : IFactory<GameType, MinigameBase>
+    public class MinigameFactory : IFactory<GameType, MinigameBase>
     {
         private readonly DiContainer _container;
 
@@ -21,17 +24,19 @@ namespace Runtime.Gameplay.Features.Minigames
             _container = container;
         }
 
-        public static void InstallBindings(DiContainer container, GameType gameType)
+        public void InstallBindings(MinigameConfig config)
         {
-            switch (gameType)
+            _container.BindInstance(config);
+            switch (config)
             {
-                case GameType.Tetris:
-                case GameType.Tetrika:
-                case GameType.TetrikaShrink:
-                    InstallTetrisBindings(container, gameType);
+                case TetrisConfig tetris:
+                    InstallTetris(tetris);
+                    break;
+                case TetrikaConfig tetrika:
+                    InstallTetrika(tetrika);
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(gameType), gameType, "Unsupported minigame");
+                    throw new NotSupportedException($"Unsupported minigame config {config.GetType().Name}");
             }
         }
 
@@ -40,41 +45,68 @@ namespace Runtime.Gameplay.Features.Minigames
             return _container.ResolveId<MinigameBase>(gameType);
         }
 
-        private static void InstallTetrisBindings(DiContainer container, GameType gameType)
+        private void InstallTetris(TetrisConfig config)
         {
-            container.Bind<MinigameBase>().WithId(gameType).To<TetrisMinigame>().AsSingle();
-            container.Bind<TetrisConfig>().FromResolveGetter<MinigameConfig>(config => (TetrisConfig)config);
-            container.Bind<GridConfig>().FromResolveGetter<TetrisConfig>(config => config.GridConfig);
-            container.Bind<TetrisSettings>().FromResolveGetter<TetrisConfig>(config => config.Settings);
-            container.Bind<TetrisFiguresConfig>().FromResolveGetter<TetrisConfig>(config => config.FiguresConfig);
-            container.Bind<TilesGrid>().AsSingle();
-            container.Bind<TetrisBoard>().AsSingle();
-            if (gameType == GameType.Tetris)
-                container.Bind<IFigureProvider>().To<RandomFigureProvider>().AsSingle();
-            else
-                container.Bind<IFigureProvider>().To<TetrikaFigureProvider>().AsSingle().WithArguments(gameType);
-            container.Bind<FigureSpawner>().AsSingle();
-            container.BindInterfacesAndSelfTo<FigureFaller>().AsSingle();
-            container.BindInterfacesAndSelfTo<GhostFigure>().AsSingle().NonLazy();
-            container.BindInterfacesAndSelfTo<TetrisController>().AsSingle().WithArguments(gameType);
-            container.Bind<TetrisScoring>().FromResolveGetter<TetrisSettings>(settings => settings.Scoring);
-            container.BindInterfacesAndSelfTo<TetrisScoreSystem>().AsSingle();
-            container.Bind<ITetrisResult>().To<TetrisResult>().AsSingle();
-            container.Bind<Timer>().FromResolveGetter<TetrisSettings>(
-                settings => new Timer(settings.MaxGameTime, settings.IsEndlessTime)).AsCached();
-            if (gameType != GameType.Tetris)
+            TetrisSettingsConfig settings = config.Settings;
+            Timer timer = new(settings.MaxGameTime, settings.IsEndlessTime);
+            List<IBoardRule> rules = settings.BoardRules.Count == 0
+                ? new List<IBoardRule>()
+                : new BoardRuleFactory().CreateRules(settings, config.FiguresConfig, timer);
+
+            _container.BindInstance(config);
+            _container.BindInstance(settings);
+            _container.Bind<IFigureProvider>().To<RandomFigureProvider>().AsSingle();
+
+            if (settings.IsFallingDown)
             {
-                container.Bind<List<IBoardRule>>().FromMethod(context => new List<IBoardRule>
-                {
-                    new TetrikaMergeRule(context.Container.Resolve<TetrisFiguresConfig>(), gameType)
-                }).AsCached();
-                return;
+                float? lockDelay = settings.IsHasLockDelay ? settings.LockDelay : null;
+                _container.BindInterfacesAndSelfTo<FigureFaller>()
+                    .FromMethod(context => new FigureFaller(context.Container.Resolve<FigureBoard>(), settings.StepDelay, lockDelay))
+                    .AsSingle();
             }
 
-            container.Bind<List<IBoardRule>>().FromMethod(context => BoardRuleFactory.CreateRules(
-                context.Container.Resolve<TetrisSettings>(),
-                context.Container.Resolve<TetrisFiguresConfig>(),
-                context.Container.Resolve<Timer>())).AsCached();
+            InstallBoard(config, settings, timer, rules, rules.Any(rule => rule is ShrinkOnColorMatchRule));
+        }
+
+        private void InstallTetrika(TetrikaConfig config)
+        {
+            TetrikaSettingsConfig settings = config.Settings;
+            Timer timer = new(settings.MaxGameTime, settings.IsEndlessTime);
+            List<IBoardRule> rules = new() { new TetrikaMergeRule(config.FiguresConfig, config.GameType) };
+
+            _container.BindInstance(config);
+            _container.BindInstance(settings);
+            _container.Bind<IFigureProvider>().To<TetrikaFigureProvider>().AsSingle().WithArguments(config.GameType);
+            InstallBoard(config, settings, timer, rules, canCombine: true);
+        }
+
+        private void InstallBoard(
+            BoardConfig config,
+            BoardSettingsConfig settings,
+            Timer timer,
+            List<IBoardRule> rules,
+            bool canCombine)
+        {
+            _container.Bind<MinigameBase>().WithId(config.GameType).To<BoardMinigame>().AsSingle();
+            _container.BindInstance(config.GridConfig);
+            _container.BindInstance(config.FiguresConfig);
+            _container.BindInstance(settings);
+            _container.BindInstance(timer);
+            _container.BindInstance(rules);
+            _container.Bind<TilesGrid>().AsSingle();
+            _container.Bind<FigureBoard>().AsSingle();
+            _container.Bind<FigureSpawner>().AsSingle();
+            _container.BindInterfacesAndSelfTo<BoardController>().AsSingle();
+            _container.Bind<IGameResult>().To<BoardResult>().AsSingle();
+
+            if (settings.IsShowingGhost)
+                _container.BindInterfacesAndSelfTo<GhostFigure>().AsSingle().NonLazy();
+
+            if (settings.Scoring.HasRewards(settings, canCombine))
+            {
+                _container.BindInstance(settings.Scoring);
+                _container.BindInterfacesAndSelfTo<BoardScoreSystem>().AsSingle();
+            }
         }
     }
 }

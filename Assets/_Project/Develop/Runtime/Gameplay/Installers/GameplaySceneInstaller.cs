@@ -9,8 +9,9 @@ using Zenject;
 
 namespace Runtime.Gameplay.Installers
 {
-    public sealed class GameplaySceneInstaller : MonoInstaller
+    public class GameplaySceneInstaller : MonoInstaller
     {
+        [Inject] private ConfigProviderService _configs;
         [InjectOptional] private GameplaySceneArgs _args;
 
         public override void InstallBindings()
@@ -22,14 +23,13 @@ namespace Runtime.Gameplay.Installers
             }
 
             GameType gameType = _args.GameType;
-            Container.Bind<GameplayInputConfig>().FromResolveGetter<ConfigProviderService>(
-                provider => provider.GetConfig<GameplayInputConfig>());
+            Container.BindInstance(_configs.GetConfig<GameplayInputConfig>());
             Container.Bind<IInput>().To<KeyboardMouseInput>().AsSingle();
-            Container.Bind<MinigameConfig>().FromResolveGetter<ConfigProviderService>(
-                provider => provider.GetConfig<AllMinigamesConfigs>().GetMinigameConfigBy(gameType)).AsCached();
 
-            MinigameFactory.InstallBindings(Container, gameType);
-            Container.Bind<MinigameFactory>().AsSingle();
+            MinigameConfig config = _configs.GetConfig<AllMinigamesConfig>().GetMinigameConfigBy(gameType);
+            MinigameFactory minigameFactory = new(Container);
+            minigameFactory.InstallBindings(config);
+            Container.BindInstance(minigameFactory);
             Container.Bind<MinigameBase>().FromResolveGetter<MinigameFactory>(
                 factory => factory.Create(gameType)).AsCached();
             Container.Bind<IDisposable>().To<MinigameBase>().FromResolve();
@@ -39,8 +39,7 @@ namespace Runtime.Gameplay.Installers
 
         private void InstallUI()
         {
-            Container.Bind<TileSpritesConfig>().FromResolveGetter<ConfigProviderService>(
-                provider => provider.GetConfig<TileSpritesConfig>());
+            Container.BindInstance(_configs.GetConfig<TileSpritesConfig>());
             Container.Bind<GameplayUIRoot>()
                 .FromComponentInNewPrefabResource("UI/Gameplay/GameplayUIRoot")
                 .AsSingle();

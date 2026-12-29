@@ -27,14 +27,25 @@ namespace Runtime.UI.CommonView
 
         public void Initialize()
         {
-            _view.ChangeVisibility(_timer.IsEndless == false);
-
-            if (_timer.IsEndless) return;
-
             _subscriptions.Add(_restarted.Subscribe(OnRestarted));
-            _subscriptions.Add(_timer.SecondPassed.Subscribe(_view.SetSeconds));
-            _subscriptions.Add(_timer.Finished.Subscribe(() => _view.SetSeconds(0)));
+            _subscriptions.Add(_timer.SecondPassed.Subscribe(OnSecondPassed));
+            _subscriptions.Add(_timer.Finished.Subscribe(OnFinished));
             OnRestarted();
+        }
+
+        private void OnSecondPassed(int seconds)
+        {
+            _view.SetSeconds(seconds);
+        }
+
+        private void OnFinished()
+        {
+            _view.SetSeconds(0);
+        }
+
+        private void OnRestarted()
+        {
+            _view.ResetTimer(Mathf.CeilToInt(_timer.Duration));
         }
 
         public void Dispose()
@@ -45,11 +56,6 @@ namespace Runtime.UI.CommonView
             }
 
             _subscriptions.Clear();
-        }
-
-        private void OnRestarted()
-        {
-            _view.ResetTimer(Mathf.CeilToInt(_timer.Duration));
         }
     }
 }

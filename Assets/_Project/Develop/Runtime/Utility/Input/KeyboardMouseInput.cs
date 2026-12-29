@@ -26,13 +26,13 @@ namespace Runtime.Utility.Input
         public bool RotateLeft => Read(_config.RotateLeft, ref _rotateLeft);
         public bool RotateRight => Read(_config.RotateRight, ref _rotateRight);
 
-        private static bool Read(GameplayInputConfig.Binding binding, ref ButtonRepeat repeat)
+        private bool Read(GameplayInputConfig.Binding binding, ref ButtonRepeat repeat)
         {
             Keyboard keyboard = Keyboard.current;
             bool pressed = false;
             bool held = false;
 
-            if (keyboard != null && binding.Keys != null)
+            if (keyboard != null)
             {
                 foreach (Key code in binding.Keys)
                 {
@@ -44,7 +44,7 @@ namespace Runtime.Utility.Input
                         continue;
 
                     // A second key must not restart an existing hold.
-                    if (key.isPressed && !key.wasPressedThisFrame)
+                    if (key.isPressed && key.wasPressedThisFrame == false)
                         return repeat.Poll(binding, false, true, Time.timeAsDouble);
 
                     pressed |= key.wasPressedThisFrame;

@@ -24,14 +24,20 @@ namespace Runtime.UI.Gameplay
         [SerializeField] private Button _rotateRightButton;
 
         [Inject]
-        private void Initialize(GameplayInputConfig config)
+        private void Initialize(GameplayInputConfig config, BoardSettingsConfig settings)
         {
-            RepeatingButton.Attach(_leftButton, config.MoveLeft, OnLeft);
-            RepeatingButton.Attach(_rightButton, config.MoveRight, OnRight);
-            RepeatingButton.Attach(_downButton, config.MoveDown, OnDown);
-            RepeatingButton.Attach(_dropButton, config.Drop, OnDrop);
-            RepeatingButton.Attach(_rotateLeftButton, config.RotateLeft, OnRotateLeft);
-            RepeatingButton.Attach(_rotateRightButton, config.RotateRight, OnRotateRight);
+            Attach(_leftButton, config.MoveLeft, OnLeft);
+            Attach(_rightButton, config.MoveRight, OnRight);
+            if (settings.DropOnly == false)
+                Attach(_downButton, config.MoveDown, OnDown);
+            Attach(_dropButton, config.Drop, OnDrop);
+            Attach(_rotateLeftButton, config.RotateLeft, OnRotateLeft);
+            Attach(_rotateRightButton, config.RotateRight, OnRotateRight);
+        }
+
+        private void Attach(Button button, GameplayInputConfig.Binding binding, Action action)
+        {
+            button.gameObject.AddComponent<RepeatingButton>().Initialize(button, binding, action);
         }
 
         public void SetDownVisible(bool visible) => _downButton.gameObject.SetActive(visible);

@@ -10,31 +10,27 @@ namespace Runtime.Gameplay.Features.Minigames
 {
     public abstract class MinigameBase : IDisposable
     {
-        private readonly Timer _timer;
-        private readonly IDisposable _timeoutSubscription;
-
         private readonly ReactiveEvent _started = new();
         private readonly ReactiveEvent<GameOverReason, int> _finished = new();
 
+        private readonly Timer _gameTimer;
+        private readonly IDisposable _timeoutSubscription;
+
         public IReadonlyEvent Started => _started;
         public IReadonlyEvent<GameOverReason, int> Finished => _finished;
-        public IReadonlyTimer Timer => _timer;
+        public IReadonlyTimer GameTimer => _gameTimer;
         public bool IsRunning { get; private set; }
 
-        protected MinigameBase(Timer timer)
+        protected MinigameBase(Timer gameTimer)
         {
-            _timer = timer;
-            _timeoutSubscription = _timer.Finished.Subscribe(OnTimeOut);
-        }
-
-        public virtual void Dispose()
-        {
-            _timeoutSubscription?.Dispose();
+            _gameTimer = gameTimer;
+            if (_gameTimer.IsEndless == false)
+                _timeoutSubscription = _gameTimer.Finished.Subscribe(OnTimeOut);
         }
 
         public void StartGame()
         {
-            _timer.Start();
+            _gameTimer.Start();
             IsRunning = true;
 
             _started.Invoke();
@@ -46,7 +42,7 @@ namespace Runtime.Gameplay.Features.Minigames
             if (IsRunning == false)
                 return;
 
-            _timer.Tick(deltaTime);
+            _gameTimer.Tick(deltaTime);
 
             if (IsRunning)
                 OnTick(deltaTime);
@@ -58,9 +54,9 @@ namespace Runtime.Gameplay.Features.Minigames
                 return;
 
             IsRunning = false;
-            _timer.Stop();
+            _gameTimer.Stop();
             OnEnd();
-            _finished.Invoke(reason, (int)_timer.Elapsed);
+            _finished.Invoke(reason, (int)_gameTimer.Elapsed);
         }
 
         private void OnTimeOut()
@@ -73,5 +69,10 @@ namespace Runtime.Gameplay.Features.Minigames
         protected abstract void OnEnd();
 
         protected abstract bool HasWon();
+
+        public virtual void Dispose()
+        {
+            _timeoutSubscription?.Dispose();
+        }
     }
 }

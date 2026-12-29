@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Runtime.UI.Gameplay
 {
-    public sealed class RepeatingButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    public class RepeatingButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         private Button _button;
         private GameplayInputConfig.Binding _binding;
@@ -15,17 +15,16 @@ namespace Runtime.UI.Gameplay
         private ButtonRepeat _repeat;
         private int? _pointer;
 
-        public static void Attach(Button button, GameplayInputConfig.Binding binding, Action action)
+        public void Initialize(Button button, GameplayInputConfig.Binding binding, Action action)
         {
-            RepeatingButton repeat = button.gameObject.AddComponent<RepeatingButton>();
-            repeat._button = button;
-            repeat._binding = binding;
-            repeat._action = action;
+            _button = button;
+            _binding = binding;
+            _action = action;
         }
 
         public void OnPointerDown(PointerEventData data)
         {
-            if (data.button != PointerEventData.InputButton.Left || _pointer.HasValue || !CanPress())
+            if (data.button != PointerEventData.InputButton.Left || _pointer.HasValue || CanPress() == false)
                 return;
 
             _pointer = data.pointerId;
@@ -35,10 +34,10 @@ namespace Runtime.UI.Gameplay
 
         private void Update()
         {
-            if (!_pointer.HasValue)
+            if (_pointer.HasValue == false)
                 return;
 
-            if (!CanPress())
+            if (CanPress() == false)
                 _pointer = null;
             else if (_repeat.Poll(_binding, false, true, Time.timeAsDouble))
                 _action();
@@ -53,12 +52,13 @@ namespace Runtime.UI.Gameplay
         }
 
         public void OnPointerExit(PointerEventData data) => OnPointerUp(data);
-        private void OnDisable() => _pointer = null;
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused)
+            if (focused == false)
                 _pointer = null;
         }
+
+        private void OnDisable() => _pointer = null;
     }
 }

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Runtime.UI.Core
 {
-    public class PopupAnimationsCreator
+    public static class PopupAnimationsCreator
     {
         public static Sequence CreateShowAnimation(CanvasGroup body, Image anticlicker, PopupAnimationTypes animationType, float anticlickerMaxAlpha)
         {

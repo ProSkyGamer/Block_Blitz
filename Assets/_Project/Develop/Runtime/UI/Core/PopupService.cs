@@ -42,12 +42,17 @@ namespace Runtime.UI.Core
             popup.Initialize();
             popup.Show();
 
-            popup.CloseRequested += ClosePopup;
+            popup.CloseRequested += OnCloseRequested;
+        }
+
+        private void OnCloseRequested(PopupPresenterBase popup)
+        {
+            ClosePopup(popup);
         }
 
         public void ClosePopup(PopupPresenterBase popup)
         {
-            popup.CloseRequested -= ClosePopup;
+            popup.CloseRequested -= OnCloseRequested;
 
             popup.Hide(() =>
             {
@@ -69,8 +74,7 @@ namespace Runtime.UI.Core
         {
             foreach (PopupPresenterBase popup in _presenterToViewInfo.Keys)
             {
-                popup.CloseRequested -= ClosePopup;
-
+                popup.CloseRequested -= OnCloseRequested;
                 DisposeFor(popup);
             }
 

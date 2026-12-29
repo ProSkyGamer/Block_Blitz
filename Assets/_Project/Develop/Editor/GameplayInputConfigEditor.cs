@@ -3,13 +3,12 @@ using Runtime.Configs.Gameplay;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Binding = Runtime.Configs.Gameplay.GameplayInputConfig.Binding;
 
 namespace Editor
 {
     [CustomEditor(typeof(GameplayInputConfig))]
     [CanEditMultipleObjects]
-    public sealed class GameplayInputConfigEditor : UnityEditor.Editor
+    public class GameplayInputConfigEditor : UnityEditor.Editor
     {
         public override void OnInspectorGUI()
         {
@@ -22,18 +21,18 @@ namespace Editor
                 if (property.propertyPath == "m_Script")
                     continue;
 
-                if (!EditorGUILayout.PropertyField(property, false))
+                if (EditorGUILayout.PropertyField(property, false) == false)
                     continue;
 
                 using (new EditorGUI.IndentLevelScope())
                 {
-                    DrawKeys(property.FindPropertyRelative(nameof(Binding.Keys)));
-                    SerializedProperty repeat = property.FindPropertyRelative(nameof(Binding.EnableRepeat));
+                    DrawKeys(property.FindPropertyRelative("_keys"));
+                    SerializedProperty repeat = property.FindPropertyRelative("<EnableRepeat>k__BackingField");
                     EditorGUILayout.PropertyField(repeat);
-                    if (repeat.boolValue && !repeat.hasMultipleDifferentValues)
+                    if (repeat.boolValue && repeat.hasMultipleDifferentValues == false)
                     {
-                        EditorGUILayout.PropertyField(property.FindPropertyRelative(nameof(Binding.InitialDelay)));
-                        EditorGUILayout.PropertyField(property.FindPropertyRelative(nameof(Binding.RepeatInterval)));
+                        EditorGUILayout.PropertyField(property.FindPropertyRelative("_initialDelay"));
+                        EditorGUILayout.PropertyField(property.FindPropertyRelative("_repeatInterval"));
                     }
                 }
             }
@@ -41,10 +40,10 @@ namespace Editor
             serializedObject.ApplyModifiedProperties();
         }
 
-        private static void DrawKeys(SerializedProperty keys)
+        private void DrawKeys(SerializedProperty keys)
         {
             keys.isExpanded = EditorGUILayout.Foldout(keys.isExpanded, $"Keys ({keys.arraySize})", true);
-            if (!keys.isExpanded)
+            if (keys.isExpanded == false)
                 return;
 
             using (new EditorGUI.IndentLevelScope())
@@ -75,7 +74,7 @@ namespace Editor
             }
         }
 
-        private sealed class KeyCapture : PopupWindowContent
+        private class KeyCapture : PopupWindowContent
         {
             private readonly UnityEngine.Object[] _targets;
             private readonly string _path;
@@ -106,7 +105,7 @@ namespace Editor
                     return;
                 }
 
-                if (!TryConvertKey(code, out Key key))
+                if (TryConvertKey(code, out Key key) == false)
                 {
                     _message = "Unsupported key. Try another.";
                     editorWindow.Repaint();
@@ -127,7 +126,7 @@ namespace Editor
             }
 
             // Inspector events use KeyCode. Runtime bindings use Input System Key values.
-            private static bool TryConvertKey(KeyCode code, out Key key)
+            private bool TryConvertKey(KeyCode code, out Key key)
             {
                 string name = code switch
                 {

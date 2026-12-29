@@ -1,8 +1,7 @@
-#region
-
+using System.Linq;
+using Runtime.Configs.Gameplay;
+using Runtime.Gameplay.Features.Minigames.Board.Figures;
 using Random = UnityEngine.Random;
-
-#endregion
 
 namespace Runtime.Gameplay.Features.Minigames.Tetris.Figures
 {
@@ -10,14 +9,14 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris.Figures
     {
         private readonly FigureData[] _figures;
 
-        public RandomFigureProvider(TetrisFiguresConfig config)
+        public RandomFigureProvider(FiguresConfig config)
         {
-            _figures = config.Figures;
-            if (_figures == null || _figures.Length == 0)
+            _figures = config.Figures.ToArray();
+            if (_figures.Length == 0)
                 throw new System.InvalidOperationException($"Add a figure to {config.name}.");
 
             for (int i = 0; i < _figures.Length; i++)
-                if (_figures[i]?.FigureCells == null || _figures[i].FigureCells.Length == 0)
+                if (_figures[i] == null || _figures[i].FigureCells.Count == 0)
                     throw new System.InvalidOperationException($"Select tiles for figure {i + 1} in {config.name}.");
         }
 

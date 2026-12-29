@@ -6,7 +6,7 @@ using System;
 
 namespace Runtime.Utility.Conditions
 {
-    public class LogicOperations
+    public static class LogicOperations
     {
         public static Func<bool, bool, bool> And()
         {

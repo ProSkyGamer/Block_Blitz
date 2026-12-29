@@ -31,7 +31,7 @@ namespace Runtime.Gameplay.Features.Grid
             return _elements.ContainsKey(position);
         }
 
-        public void ResetGrid()
+        public virtual void ResetGrid()
         {
             foreach (TElement element in _elements.Values)
             {

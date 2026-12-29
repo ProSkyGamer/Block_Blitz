@@ -1,16 +1,16 @@
-using Runtime.Gameplay.Features.Minigames.Tetris.Rules;
+using Runtime.Configs.Gameplay.Rules;
 using UnityEditor;
 using UnityEngine;
 
 namespace Editor
 {
     [CustomPropertyDrawer(typeof(BoardRuleConfig), true)]
-    public sealed class BoardRuleConfigDrawer : PropertyDrawer
+    public class BoardRuleConfigDrawer : PropertyDrawer
     {
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
             float height = EditorGUIUtility.singleLineHeight;
-            if (!property.isExpanded || property.objectReferenceValue == null)
+            if (property.isExpanded == false || property.objectReferenceValue == null)
                 return height;
 
             return height + DrawFields(property.objectReferenceValue, Rect.zero, false);
@@ -38,7 +38,7 @@ namespace Editor
             }
         }
 
-        private static float DrawFields(Object asset, Rect row, bool draw)
+        private float DrawFields(Object asset, Rect row, bool draw)
         {
             using var rule = new SerializedObject(asset);
             SerializedProperty field = rule.GetIterator();

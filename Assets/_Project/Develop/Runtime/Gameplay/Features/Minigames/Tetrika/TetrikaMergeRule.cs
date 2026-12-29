@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
-using Runtime.Gameplay.Features.Minigames.Tetris;
-using Runtime.Gameplay.Features.Minigames.Tetris.Figures;
-using Runtime.Gameplay.Features.Minigames.Tetris.Rules;
+using System.Linq;
+using Runtime.Configs.Gameplay;
+using Runtime.Gameplay.Features.Minigames.Board;
+using Runtime.Gameplay.Features.Minigames.Board.Figures;
+using Runtime.Gameplay.Features.Minigames.Board.Rules;
 using Runtime.Gameplay.Features.Tiles;
 using UnityEngine;
 
 namespace Runtime.Gameplay.Features.Minigames.Tetrika
 {
-    public sealed class TetrikaMergeRule : IGameStartRule, IFigureMergeRule, ILandingPreviewRule
+    public class TetrikaMergeRule : IGameStartRule, IFigureMergeRule, ILandingPreviewRule
     {
-        private static readonly Vector2Int[] Directions =
+        private readonly Vector2Int[] _directions =
             { Vector2Int.down, Vector2Int.left, Vector2Int.right, Vector2Int.up };
 
         private readonly FigureData[] _tiers;
@@ -19,13 +21,13 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
         private readonly List<Figure> _locked = new();
         private readonly List<Figure> _working = new();
 
-        public TetrikaMergeRule(TetrisFiguresConfig config, GameType gameType)
+        public TetrikaMergeRule(FiguresConfig config, GameType gameType)
         {
-            _tiers = config.Figures;
+            _tiers = config.Figures.ToArray();
             _shrink = gameType == GameType.TetrikaShrink;
         }
 
-        public void OnGameStart(TetrisBoard board)
+        public void OnGameStart(FigureBoard board)
         {
             _owners.Clear();
             _locked.Clear();
@@ -33,14 +35,14 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
         }
 
         public (Vector2Int Position, Vector2Int[] Cells) PreviewLanding(
-            TetrisBoard board, Vector2Int position, Vector2Int[] cells)
+            FigureBoard board, Vector2Int position, Vector2Int[] cells)
         {
             Figure projection = new(board.ActiveFigure.Data, position, cells);
             Resolve(board, projection, out Figure result);
             return result == null ? (position, Array.Empty<Vector2Int>()) : (result.Position, result.Cells);
         }
 
-        public int Merge(TetrisBoard board, Figure figure)
+        public int Merge(FigureBoard board, Figure figure)
         {
             int merges = Resolve(board, figure, out _);
             ClearVacatedCells(board, figure);
@@ -55,18 +57,18 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
             return merges;
         }
 
-        private void ClearVacatedCells(TetrisBoard board, Figure figure)
+        private void ClearVacatedCells(FigureBoard board, Figure figure)
         {
             foreach (Vector2Int cell in figure.Cells)
             {
                 Vector2Int target = figure.Position + cell;
-                if (!_owners.ContainsKey(target))
+                if (_owners.ContainsKey(target) == false)
                     board.SetTileColor(target, TileColor.None);
             }
         }
 
         // Simulate on a separate layout so a ghost preview never moves a locked figure.
-        private int Resolve(TetrisBoard board, Figure incoming, out Figure result)
+        private int Resolve(FigureBoard board, Figure incoming, out Figure result)
         {
             _working.Clear();
             _working.AddRange(_locked);
@@ -80,14 +82,14 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
             while (true)
             {
                 Settle(board, ref result);
-                if (!TryMergePair(board, ref result))
+                if (TryMergePair(board, ref result) == false)
                     return merges;
 
                 merges++;
             }
         }
 
-        private void Settle(TetrisBoard board, ref Figure result)
+        private void Settle(FigureBoard board, ref Figure result)
         {
             // Moving one support can release a piece checked earlier in the pass.
             bool moved;
@@ -116,7 +118,7 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
             } while (moved);
         }
 
-        private bool CanMoveTo(TetrisBoard board, Figure figure, Vector2Int position)
+        private bool CanMoveTo(FigureBoard board, Figure figure, Vector2Int position)
         {
             foreach (Vector2Int cell in figure.Cells)
             {
@@ -142,13 +144,13 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
                 _owners.Remove(figure.Position + cell);
         }
 
-        private bool TryMergePair(TetrisBoard board, ref Figure result)
+        private bool TryMergePair(FigureBoard board, ref Figure result)
         {
             // Prefer the newly dropped or promoted piece, then check the rest of the stack.
             for (int i = _working.Count - 1; i >= 0; i--)
             {
                 Figure current = _working[i];
-                if (!TryMatch(current, out Figure matched, out Vector2Int contact))
+                if (TryMatch(current, out Figure matched, out Vector2Int contact) == false)
                     continue;
 
                 Vacate(current);
@@ -156,12 +158,7 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
                 Figure replacement = null;
                 if (_shrink)
                 {
-                    FigureData single = new()
-                    {
-                        Color = current.Data.Color,
-                        FigureType = FigureType.T,
-                        FigureCells = new[] { Vector2Int.zero }
-                    };
+                    FigureData single = new(FigureType.T, current.Data.Color, Vector2Int.one, new[] { Vector2Int.zero });
                     replacement = new Figure(single, contact);
                 }
                 else
@@ -207,9 +204,9 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
                 if (matched != null && target.y >= contact.y)
                     continue;
 
-                foreach (Vector2Int direction in Directions)
+                foreach (Vector2Int direction in _directions)
                 {
-                    if (!_owners.TryGetValue(target + direction, out Figure other) ||
+                    if (_owners.TryGetValue(target + direction, out Figure other) == false ||
                         other == current || other.Data.Color != current.Data.Color)
                         continue;
 
@@ -223,7 +220,7 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
         }
 
         // In a tight space keep the next tier's size and color inside the two old footprints.
-        private static Figure FitInsidePair(Figure current, Figure matched, FigureData data, Vector2Int contact)
+        private Figure FitInsidePair(Figure current, Figure matched, FigureData data, Vector2Int contact)
         {
             HashSet<Vector2Int> available = new();
             foreach (Vector2Int cell in current.Cells)
@@ -235,14 +232,14 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
             available.Remove(Vector2Int.zero);
             for (int i = 0; i < cells.Count; i++)
             {
-                foreach (Vector2Int direction in Directions)
+                foreach (Vector2Int direction in _directions)
                 {
                     Vector2Int neighbor = cells[i] + direction;
-                    if (!available.Remove(neighbor))
+                    if (available.Remove(neighbor) == false)
                         continue;
 
                     cells.Add(neighbor);
-                    if (cells.Count == data.FigureCells.Length)
+                    if (cells.Count == data.FigureCells.Count)
                         return new Figure(data, contact, cells.ToArray());
                 }
             }
@@ -250,7 +247,7 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
             return null;
         }
 
-        private Figure PlaceUpgrade(TetrisBoard board, FigureData data, Vector2Int contact)
+        private Figure PlaceUpgrade(FigureBoard board, FigureData data, Vector2Int contact)
         {
             Figure candidate = new(data, contact);
             Figure best = null;
@@ -276,7 +273,7 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
                         bottom = Math.Min(bottom, target.y);
                     }
 
-                    if (!fits || bottom >= lowest)
+                    if (fits == false || bottom >= lowest)
                         continue;
 
                     lowest = bottom;

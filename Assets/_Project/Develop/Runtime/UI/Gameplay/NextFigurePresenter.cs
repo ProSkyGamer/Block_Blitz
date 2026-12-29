@@ -1,8 +1,8 @@
 #region
 
 using System;
-using Runtime.Gameplay.Features.Minigames.Tetris;
-using Runtime.Gameplay.Features.Minigames.Tetris.Figures;
+using Runtime.Configs.Gameplay;
+using Runtime.Gameplay.Features.Minigames.Board.Figures;
 using Runtime.UI.CommonView;
 using Runtime.UI.Core;
 using UnityEngine;
@@ -29,13 +29,13 @@ namespace Runtime.UI.Gameplay
         public void Initialize()
         {
             _view.Build(_view.Size);
-            _subscription = _spawner.NextFigureChanged.Subscribe(Redraw);
+            _subscription = _spawner.NextFigureChanged.Subscribe(OnNextFigureChanged);
             Redraw();
         }
 
-        public void Dispose()
+        private void OnNextFigureChanged()
         {
-            _subscription?.Dispose();
+            Redraw();
         }
 
         private void Redraw()
@@ -64,6 +64,11 @@ namespace Runtime.UI.Gameplay
             {
                 _view.SetCell(cell + offset, sprite);
             }
+        }
+
+        public void Dispose()
+        {
+            _subscription?.Dispose();
         }
     }
 }

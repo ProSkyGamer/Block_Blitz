@@ -34,13 +34,13 @@ namespace Runtime.UI.CommonView
         public void Initialize()
         {
             _view.Build(_grid.Size);
-            _subscription = _changed.Subscribe(Redraw);
+            _subscription = _changed.Subscribe(OnGridChanged);
             Redraw();
         }
 
-        public void Dispose()
+        private void OnGridChanged()
         {
-            _subscription?.Dispose();
+            Redraw();
         }
 
         private void Redraw()
@@ -51,6 +51,11 @@ namespace Runtime.UI.CommonView
                 Vector2Int position = new(x, y);
                 _view.SetCell(position, _getSprite(_grid.GetElement(position)));
             }
+        }
+
+        public void Dispose()
+        {
+            _subscription?.Dispose();
         }
     }
 }

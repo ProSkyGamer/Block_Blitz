@@ -68,16 +68,18 @@ namespace Runtime.UI.Core
 
             ModifyHideAnimation(sequence);
 
-            sequence.OnComplete(() =>
-            {
-                OnPostHide();
-                _mainGroup.alpha = 0;
-                gameObject.SetActive(false);
-            });
+            sequence.OnComplete(OnHideCompleted);
 
             _currentAnimation = sequence;
 
             return sequence.SetUpdate(true).Play();
+        }
+
+        private void OnHideCompleted()
+        {
+            OnPostHide();
+            _mainGroup.alpha = 0;
+            gameObject.SetActive(false);
         }
 
         protected virtual void OnPreShow() { }
