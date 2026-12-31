@@ -532,7 +532,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _container: {fileID: 1314072901}
-  _tilePrefab: {fileID: 168422080160726067, guid: 3d8cf3fd7d9ba5d44a00a63ff3d58508, type: 3}
+  _cellPrefab: {fileID: 3879406710026184509, guid: 1b527859cfe087b419d13a005c7e1537, type: 3}
   _background:
     _grid: {fileID: 1713858298}
     _sprite: {fileID: 21300000, guid: 2c1c614f3ba95a64b9fc46871fbe9e1a, type: 3}
@@ -800,7 +800,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _layout: {fileID: 115178668}
-  _cellPrefab: {fileID: 168422080160726067, guid: 3d8cf3fd7d9ba5d44a00a63ff3d58508, type: 3}
+  _cellPrefab: {fileID: 3879406710026184509, guid: 1b527859cfe087b419d13a005c7e1537, type: 3}
   _background:
     _grid: {fileID: 456480973}
     _sprite: {fileID: 21300000, guid: 2c1c614f3ba95a64b9fc46871fbe9e1a, type: 3}
@@ -2119,7 +2119,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _layout: {fileID: 1966149093}
-  _cellPrefab: {fileID: 168422080160726067, guid: 3d8cf3fd7d9ba5d44a00a63ff3d58508, type: 3}
+  _cellPrefab: {fileID: 3879406710026184509, guid: 1b527859cfe087b419d13a005c7e1537, type: 3}
   _background:
     _grid: {fileID: 78179859}
     _sprite: {fileID: 21300000, guid: 2c1c614f3ba95a64b9fc46871fbe9e1a, type: 3}

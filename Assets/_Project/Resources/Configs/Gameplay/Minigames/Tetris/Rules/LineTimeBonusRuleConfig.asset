@@ -11,5 +11,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6760f5478a1b40eaa31409beb39b40a5, type: 3}
   m_Name: LineTimeBonusRuleConfig
-  m_EditorClassIdentifier: 
-  SecondsPerLine: 10
+  m_EditorClassIdentifier:
+  <SecondsPerLine>k__BackingField: 10

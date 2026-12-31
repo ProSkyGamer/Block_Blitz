@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc7b8872798d41d780968d517e256309, type: 3}
   m_Name: RandomStartingRowsRuleConfig
   m_EditorClassIdentifier:
-  TotalBlocks: 8
-  BottomRowCount: 4
+  <TotalBlocks>k__BackingField: 8
+  <BottomRowCount>k__BackingField: 4

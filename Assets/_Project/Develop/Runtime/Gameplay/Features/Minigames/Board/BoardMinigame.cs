@@ -17,6 +17,7 @@ namespace Runtime.Gameplay.Features.Minigames.Board
 
         private readonly IDisposable _figureSettledSubscription;
         private readonly IDisposable _spawnBlockedSubscription;
+        private readonly IDisposable _softDropSubscription;
 
         public IReadonlyVariable<int> Score { get; }
 
@@ -35,6 +36,9 @@ namespace Runtime.Gameplay.Features.Minigames.Board
 
             _figureSettledSubscription = _controller.FigureSettled.Subscribe(OnFigureSettled);
             _spawnBlockedSubscription = _controller.SpawnBlocked.Subscribe(OnSpawnBlocked);
+
+            if (scoreSystem != null && controller.DropOnly == false)
+                _softDropSubscription = _controller.SoftDropped.Subscribe(OnSoftDropped);
         }
 
         protected override void OnStart()
@@ -57,6 +61,12 @@ namespace Runtime.Gameplay.Features.Minigames.Board
             return _result.IsWinOnTimeOut(_board);
         }
 
+        private void OnSoftDropped()
+        {
+            if (_result.HasReachedTarget())
+                EndGame(GameOverReason.Win);
+        }
+
         private void OnFigureSettled()
         {
             EndIfFinished(_result.CheckAfterFigure(_board));
@@ -77,6 +87,8 @@ namespace Runtime.Gameplay.Features.Minigames.Board
         {
             _figureSettledSubscription?.Dispose();
             _spawnBlockedSubscription?.Dispose();
+            _softDropSubscription?.Dispose();
+
             base.Dispose();
         }
     }

@@ -16,6 +16,7 @@ namespace Runtime.UI.Core
 
         private readonly Dictionary<string, string> _viewIDToResourcePath = new()
         {
+            { ViewIDs.LevelsPopup, "UI/MainMenu/LevelsPopup" },
             { ViewIDs.CurrencyView, "UI/Wallet/CurrencyView" },
             { ViewIDs.DoubleTextView, "UI/Common/DoubleTextView" },
             { ViewIDs.DefeatPopup, "UI/Gameplay/DefeatPopup" },

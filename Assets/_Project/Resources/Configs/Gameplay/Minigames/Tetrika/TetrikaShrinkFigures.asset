@@ -11,60 +11,60 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db52d5d85cf54b54ebdb78ce4db623f1, type: 3}
   m_Name: TetrikaShrinkFigures
-  m_EditorClassIdentifier: 
-  Figures:
-  - FigureType: 0
-    Color: 2
-    GridSize: {x: 4, y: 4}
-    FigureCells:
+  m_EditorClassIdentifier:
+  _figures:
+  - _figureType: 0
+    _color: 2
+    _gridSize: {x: 4, y: 4}
+    _figureCells:
     - {x: 0, y: 1}
     - {x: 0, y: 0}
     - {x: 0, y: -1}
     - {x: 0, y: 2}
-  - FigureType: 2
-    Color: 6
-    GridSize: {x: 3, y: 3}
-    FigureCells:
+  - _figureType: 2
+    _color: 6
+    _gridSize: {x: 3, y: 3}
+    _figureCells:
     - {x: -1, y: 0}
     - {x: 0, y: 0}
     - {x: 1, y: 0}
     - {x: 0, y: -1}
-  - FigureType: 1
-    Color: 8
-    GridSize: {x: 2, y: 2}
-    FigureCells:
+  - _figureType: 1
+    _color: 8
+    _gridSize: {x: 2, y: 2}
+    _figureCells:
     - {x: 0, y: 1}
     - {x: 0, y: 0}
     - {x: 1, y: 0}
     - {x: 1, y: 1}
-  - FigureType: 5
-    Color: 7
-    GridSize: {x: 3, y: 3}
-    FigureCells:
+  - _figureType: 5
+    _color: 7
+    _gridSize: {x: 3, y: 3}
+    _figureCells:
     - {x: -1, y: 0}
     - {x: 0, y: 0}
     - {x: 0, y: 1}
     - {x: 1, y: 1}
-  - FigureType: 6
-    Color: 4
-    GridSize: {x: 3, y: 3}
-    FigureCells:
+  - _figureType: 6
+    _color: 4
+    _gridSize: {x: 3, y: 3}
+    _figureCells:
     - {x: -1, y: 1}
     - {x: 0, y: 1}
     - {x: 0, y: 0}
     - {x: 1, y: 0}
-  - FigureType: 3
-    Color: 5
-    GridSize: {x: 3, y: 3}
-    FigureCells:
+  - _figureType: 3
+    _color: 5
+    _gridSize: {x: 3, y: 3}
+    _figureCells:
     - {x: 0, y: 1}
     - {x: 0, y: 0}
     - {x: 0, y: -1}
     - {x: 1, y: -1}
-  - FigureType: 0
-    Color: 3
-    GridSize: {x: 3, y: 3}
-    FigureCells:
+  - _figureType: 0
+    _color: 3
+    _gridSize: {x: 3, y: 3}
+    _figureCells:
     - {x: 0, y: 1}
     - {x: 0, y: 0}
     - {x: 0, y: -1}

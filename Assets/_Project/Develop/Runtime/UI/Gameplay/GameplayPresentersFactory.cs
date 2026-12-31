@@ -18,6 +18,7 @@ namespace Runtime.UI.Gameplay
         private readonly FigureBoard _board;
         private readonly BoardController _controller;
         private readonly BoardScoreSystem _scoreSystem;
+        private readonly BoardSettingsConfig _settings;
         private readonly FigureSpawner _spawner;
         private readonly MinigameBase _minigame;
         private readonly TileSpritesConfig _sprites;
@@ -29,12 +30,14 @@ namespace Runtime.UI.Gameplay
             FigureSpawner spawner,
             MinigameBase minigame,
             TileSpritesConfig sprites,
+            BoardSettingsConfig settings,
             BoardScoreSystem scoreSystem = null)
         {
             _grid = grid;
             _board = board;
             _controller = controller;
             _scoreSystem = scoreSystem;
+            _settings = settings;
             _spawner = spawner;
             _minigame = minigame;
             _sprites = sprites;
@@ -45,7 +48,7 @@ namespace Runtime.UI.Gameplay
 
         public DoubleTextPresenter<int> CreateScorePresenter(DoubleTextView view)
         {
-            return new DoubleTextPresenter<int>(view, _scoreSystem.Score, "SCORE");
+            return new ScorePresenter(view, _scoreSystem.Score, _settings.TargetScore);
         }
 
         public GridDisplayPresenter<ITile> CreateBoardPresenter(GridDisplayView view)

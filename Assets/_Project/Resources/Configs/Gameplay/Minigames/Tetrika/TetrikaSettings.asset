@@ -11,33 +11,28 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 004cc38ab1d51eaa0526a3c7b378efea, type: 3}
   m_Name: TetrikaSettings
-  m_EditorClassIdentifier: 
-  IsEndlessTime: 1
-  MaxGameTime: 40
-  SpawnPosition: {x: 4, y: 15}
-  IsDeletingLines: 0
-  IsShowingGhost: 1
-  IsFallingDown: 0
-  StepDelay: 1
-  IsHasLockDelay: 0
-  LockDelay: 0.5
-  BoardRules: []
-  Scoring:
-    FigureLanding:
-      Enabled: 1
-      Points: 10
-    RowClear:
-      Enabled: 0
-      Points: 100
-    FigureCombine:
-      Enabled: 1
-      Points: 50
-    SoftDrop:
-      Enabled: 0
-      Points: 1
-    HardDrop:
-      Enabled: 0
-      Points: 2
-    MultiRowBonus:
-      Enabled: 0
-      Points: 100
+  m_EditorClassIdentifier:
+  <IsEndlessTime>k__BackingField: 1
+  _maxGameTime: 40
+  <SpawnPosition>k__BackingField: {x: 4, y: 15}
+  <IsShowingGhost>k__BackingField: 1
+  _targetScore: 500
+  _scoring:
+    <FigureLanding>k__BackingField:
+      <Enabled>k__BackingField: 1
+      <Points>k__BackingField: 10
+    <RowClear>k__BackingField:
+      <Enabled>k__BackingField: 0
+      <Points>k__BackingField: 100
+    <FigureCombine>k__BackingField:
+      <Enabled>k__BackingField: 1
+      <Points>k__BackingField: 50
+    <SoftDrop>k__BackingField:
+      <Enabled>k__BackingField: 0
+      <Points>k__BackingField: 1
+    <HardDrop>k__BackingField:
+      <Enabled>k__BackingField: 0
+      <Points>k__BackingField: 2
+    <MultiRowBonus>k__BackingField:
+      <Enabled>k__BackingField: 0
+      <Points>k__BackingField: 100

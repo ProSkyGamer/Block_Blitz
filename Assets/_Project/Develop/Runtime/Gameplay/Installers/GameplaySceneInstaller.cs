@@ -2,6 +2,8 @@ using System;
 using Runtime.Configs.Gameplay;
 using Runtime.Gameplay.Features.Minigames;
 using Runtime.Gameplay.Infrastructure;
+using Runtime.UI;
+using Runtime.UI.Core;
 using Runtime.UI.Gameplay;
 using Runtime.Utility.ConfigManagement;
 using Runtime.Utility.Input;
@@ -48,6 +50,9 @@ namespace Runtime.Gameplay.Installers
                 .UnderTransform(context => context.Container.Resolve<GameplayUIRoot>().HUDLayer)
                 .AsSingle().NonLazy();
 
+            Container.Bind<ViewFactory>().AsSingle();
+            Container.Bind<ProjectPresentersFactory>().AsSingle();
+            Container.BindInterfacesAndSelfTo<GameplayPopupService>().AsSingle();
             Container.Bind<GameplayPresentersFactory>().AsSingle();
             Container.BindInterfacesAndSelfTo<GameplayScreenPresenter>().AsSingle();
         }

@@ -11,34 +11,34 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d9846fcf634f47aabefe70257f038ad8, type: 3}
   m_Name: GameplayInputConfig
-  m_EditorClassIdentifier: 
-  MoveLeft:
-    Keys: 0f0000003d000000
-    EnableRepeat: 1
-    InitialDelay: 0.5
-    RepeatInterval: 0.2
-  MoveRight:
-    Keys: 120000003e000000
-    EnableRepeat: 1
-    InitialDelay: 0.5
-    RepeatInterval: 0.2
-  MoveDown:
-    Keys: 2100000040000000
-    EnableRepeat: 1
-    InitialDelay: 0.75
-    RepeatInterval: 0.1
-  Drop:
-    Keys: 01000000
-    EnableRepeat: 0
-    InitialDelay: 0.6
-    RepeatInterval: 0.4
-  RotateLeft:
-    Keys: 1f000000
-    EnableRepeat: 1
-    InitialDelay: 0.5
-    RepeatInterval: 0.2
-  RotateRight:
-    Keys: 13000000
-    EnableRepeat: 1
-    InitialDelay: 0.5
-    RepeatInterval: 0.2
+  m_EditorClassIdentifier:
+  <MoveLeft>k__BackingField:
+    _keys: 0f0000003d000000
+    <EnableRepeat>k__BackingField: 1
+    _initialDelay: 0.5
+    _repeatInterval: 0.2
+  <MoveRight>k__BackingField:
+    _keys: 120000003e000000
+    <EnableRepeat>k__BackingField: 1
+    _initialDelay: 0.5
+    _repeatInterval: 0.2
+  <MoveDown>k__BackingField:
+    _keys: 2100000040000000
+    <EnableRepeat>k__BackingField: 1
+    _initialDelay: 0.75
+    _repeatInterval: 0.1
+  <Drop>k__BackingField:
+    _keys: 01000000
+    <EnableRepeat>k__BackingField: 0
+    _initialDelay: 0.6
+    _repeatInterval: 0.4
+  <RotateLeft>k__BackingField:
+    _keys: 1f000000
+    <EnableRepeat>k__BackingField: 1
+    _initialDelay: 0.5
+    _repeatInterval: 0.2
+  <RotateRight>k__BackingField:
+    _keys: 13000000
+    <EnableRepeat>k__BackingField: 1
+    _initialDelay: 0.5
+    _repeatInterval: 0.2

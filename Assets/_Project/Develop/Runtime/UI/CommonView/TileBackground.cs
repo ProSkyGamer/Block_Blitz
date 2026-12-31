@@ -1,6 +1,11 @@
+#region
+
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+#endregion
 
 namespace Runtime.UI.CommonView
 {
@@ -10,7 +15,7 @@ namespace Runtime.UI.CommonView
         [SerializeField] private GridLayoutGroup _grid;
         [SerializeField] private Sprite _sprite;
 
-        public void Build(Image prefab, int count, int columns = 0)
+        public void Build(TileView prefab, int count, int columns = 0)
         {
             if (_grid == null || _sprite == null)
                 return;
@@ -23,31 +28,25 @@ namespace Runtime.UI.CommonView
                 _grid.constraintCount = columns;
             }
 
-            // Reuse background images already placed in the scene or created by a previous build.
             Transform parent = _grid.transform;
             int used = 0;
+
             for (int i = 0; i < parent.childCount; i++)
             {
-                if (!parent.GetChild(i).TryGetComponent(out Image tile))
+                if (parent.GetChild(i).TryGetComponent(out TileView tile) == false)
                     continue;
 
                 tile.gameObject.SetActive(used < count);
+
                 if (used >= count)
                     continue;
 
-                SetBackground(tile);
+                tile.SetSprite(_sprite);
                 used++;
             }
 
             for (; used < count; used++)
-                SetBackground(UnityEngine.Object.Instantiate(prefab, parent));
-        }
-
-        private void SetBackground(Image tile)
-        {
-            tile.sprite = _sprite;
-            tile.raycastTarget = false;
-            tile.enabled = true;
+                Object.Instantiate(prefab, parent).SetSprite(_sprite);
         }
     }
 }

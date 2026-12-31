@@ -35,6 +35,7 @@ namespace Editor
             }
 
             EditorGUILayout.Space();
+            Draw("_targetScore", "Target Score (0 disables)");
             SerializedProperty scoring = serializedObject.FindProperty("_scoring");
             scoring.isExpanded = EditorGUILayout.Foldout(scoring.isExpanded, "Scoring", true);
             if (scoring.isExpanded)

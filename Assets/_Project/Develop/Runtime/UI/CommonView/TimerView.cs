@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using DG.Tweening;
 using Runtime.UI.Core;
 using UnityEngine;
-using UnityEngine.UI;
 
 #endregion
 
@@ -13,7 +12,7 @@ namespace Runtime.UI.CommonView
     public class TimerView : MonoBehaviour, IView
     {
         [SerializeField] private Transform _container;
-        [SerializeField] private Image _tilePrefab;
+        [SerializeField] private TileView _cellPrefab;
         [SerializeField] private TileBackground _background = new();
         [SerializeField] private int _maxTiles = 10;
 
@@ -25,8 +24,8 @@ namespace Runtime.UI.CommonView
         [SerializeField, Min(0.01f)] private float _dropDuration = 0.3f;
         [SerializeField, Min(0f)] private float _dropStagger = 0.06f;
 
-        private readonly List<Image> _tiles = new();
-        private readonly List<Image> _bonusTiles = new();
+        private readonly List<TileView> _tiles = new();
+        private readonly List<TileView> _bonusTiles = new();
         private Sequence _bonusAnimation;
         private int _visibleTiles;
         private int _seconds;
@@ -45,10 +44,10 @@ namespace Runtime.UI.CommonView
         {
             int count = Mathf.Min(_maxTiles, Mathf.CeilToInt((float)totalSeconds / SecondsPerTile));
             _visibleTiles = count;
-            _background.Build(_tilePrefab, count);
+            _background.Build(_cellPrefab, count);
 
             while (_tiles.Count < count)
-                _tiles.Add(Instantiate(_tilePrefab, _container));
+                _tiles.Add(Instantiate(_cellPrefab, _container));
 
             for (int i = 0; i < _tiles.Count; i++)
                 _tiles[i].gameObject.SetActive(i < count);
@@ -81,9 +80,8 @@ namespace Runtime.UI.CommonView
         {
             for (int i = 0; i < _visibleTiles; i++)
             {
-                _tiles[i].enabled = seconds > i * SecondsPerTile;
-                if (_tiles[i].enabled)
-                    _tiles[i].sprite = GetTileSprite(i, seconds);
+                Sprite sprite = seconds > i * SecondsPerTile ? GetTileSprite(i, seconds) : null;
+                _tiles[i].SetSprite(sprite);
             }
         }
 
@@ -105,21 +103,22 @@ namespace Runtime.UI.CommonView
                 int index = i - first;
                 if (index == _bonusTiles.Count)
                 {
-                    Image tile = Instantiate(_tilePrefab, _tiles[i].transform);
-                    tile.raycastTarget = false;
+                    TileView tile = Instantiate(_cellPrefab, _tiles[i].transform);
+                    RectTransform slot = (RectTransform)tile.transform;
+                    slot.anchorMin = Vector2.zero;
+                    slot.anchorMax = Vector2.one;
+                    slot.sizeDelta = Vector2.zero;
+                    slot.anchoredPosition = Vector2.zero;
                     _bonusTiles.Add(tile);
                 }
 
-                // Animate inside the slot so the layout group never moves the falling image.
-                Image bonus = _bonusTiles[index];
-                RectTransform rect = bonus.rectTransform;
-                rect.SetParent(_tiles[i].transform, false);
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.sizeDelta = Vector2.zero;
-                rect.anchoredPosition = Vector2.up * _dropHeight;
-                bonus.sprite = GetTileSprite(i, seconds);
+                TileView bonus = _bonusTiles[index];
+                bonus.transform.SetParent(_tiles[i].transform, false);
+                bonus.SetSprite(GetTileSprite(i, seconds));
                 bonus.gameObject.SetActive(true);
+
+                RectTransform rect = bonus.Visual;
+                rect.anchoredPosition = Vector2.up * _dropHeight;
 
                 float delay = index * _dropStagger;
                 _bonusAnimation.Insert(delay, rect.DOAnchorPosY(0f, _dropDuration).SetEase(Ease.InQuad));
@@ -146,10 +145,11 @@ namespace Runtime.UI.CommonView
 
         private void HideBonusTiles()
         {
-            foreach (Image tile in _bonusTiles)
+            foreach (TileView tile in _bonusTiles)
             {
                 tile.gameObject.SetActive(false);
-                tile.transform.localScale = Vector3.one;
+                tile.Visual.localScale = Vector3.one;
+                tile.Visual.anchoredPosition = Vector2.zero;
             }
         }
 
