@@ -12,7 +12,7 @@ namespace Runtime.Utilities.Timers
         private readonly ReactiveEvent _finished = new();
 
         private readonly float _initialDuration;
-        private int _previousSecond;
+        private readonly ReactiveVariable<int> _secondsLeft;
 
         public float Duration { get; private set; }
         public float TimeLeft => Duration - Elapsed;
@@ -20,6 +20,7 @@ namespace Runtime.Utilities.Timers
         public bool IsEndless { get; }
         public bool IsRunning { get; private set; }
         public bool IsFinished => IsEndless == false && TimeLeft <= 0f;
+        public IReadonlyVariable<int> SecondsLeft => _secondsLeft;
 
         public IReadonlyEvent<int> SecondPassed => _secondPassed;
         public IReadonlyEvent Finished => _finished;
@@ -28,14 +29,15 @@ namespace Runtime.Utilities.Timers
         {
             IsEndless = isEndless;
             _initialDuration = Duration = duration;
+            _secondsLeft = new((int)System.Math.Ceiling(duration));
         }
 
         public void Start()
         {
             Duration = _initialDuration;
             Elapsed = 0f;
-            _previousSecond = (int)System.Math.Ceiling(Duration);
             IsRunning = true;
+            _secondsLeft.Value = (int)System.Math.Ceiling(Duration);
         }
 
         public void Stop()
@@ -66,6 +68,7 @@ namespace Runtime.Utilities.Timers
             {
                 Elapsed = Duration;
                 IsRunning = false;
+                _secondsLeft.Value = 0;
                 _finished.Invoke();
 
                 return;
@@ -77,9 +80,9 @@ namespace Runtime.Utilities.Timers
         private void NotifySecondsChanged()
         {
             int seconds = (int)System.Math.Ceiling(TimeLeft);
-            if (_previousSecond != seconds)
+            if (_secondsLeft.Value != seconds)
             {
-                _previousSecond = seconds;
+                _secondsLeft.Value = seconds;
                 _secondPassed.Invoke(seconds);
             }
         }

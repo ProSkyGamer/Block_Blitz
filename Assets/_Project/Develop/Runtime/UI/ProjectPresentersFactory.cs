@@ -2,7 +2,7 @@
 
 using System;
 using Runtime.UI.CommonView;
-using Runtime.UI.Gameplay;
+using Runtime.UI.Gameplay.Popups;
 using Runtime.UI.MainMenu;
 using Runtime.Utility.SceneManagement;
 using Runtime.Utilities.Reactive;

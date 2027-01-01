@@ -35,7 +35,7 @@ namespace Runtime.Gameplay.Features.Minigames.Tetris.Rules
                 rules.Add(config switch
                 {
                     RandomStartingRowsRuleConfig rows => new RandomStartingRowsRule(rows, figures),
-                    ShrinkOnColorMatchRuleConfig shrink => new ShrinkOnColorMatchRule(shrink),
+                    ShrinkOnColorMatchRuleConfig shrink => new ShrinkOnColorMatchRule(shrink.TargetBlockCount),
                     LineTimeBonusRuleConfig bonus => new LineTimeBonusRule(timer, bonus),
                     var _ => throw new NotSupportedException($"Unsupported board rule config: {config.GetType().Name}")
                 });

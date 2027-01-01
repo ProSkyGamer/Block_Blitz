@@ -4,7 +4,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Runtime.Gameplay.Features.Minigames;
-using Runtime.UI.Gameplay;
+using Runtime.UI.Gameplay.Popups;
 using Runtime.Utility.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;

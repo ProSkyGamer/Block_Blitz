@@ -19,6 +19,7 @@ namespace Runtime.UI.Core
             { ViewIDs.LevelsPopup, "UI/MainMenu/LevelsPopup" },
             { ViewIDs.CurrencyView, "UI/Wallet/CurrencyView" },
             { ViewIDs.DoubleTextView, "UI/Common/DoubleTextView" },
+            { ViewIDs.ConditionRowView, "UI/Gameplay/Conditions/ConditionRowView" },
             { ViewIDs.DefeatPopup, "UI/Gameplay/DefeatPopup" },
             { ViewIDs.WinPopup, "UI/Gameplay/WinPopup" },
             { ViewIDs.ButtonView, "UI/Gameplay/ButtonView" },
@@ -49,6 +50,9 @@ namespace Runtime.UI.Core
 
         public void ReleaseView<TView>(TView view) where TView : MonoBehaviour, IView
         {
+            if (view == null)
+                return;
+
             Object.Destroy(view.gameObject);
         }
     }

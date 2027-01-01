@@ -11,7 +11,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe79969d37eb4dfb815b32cfacdb60a5, type: 3}
   m_Name: TetrisConfig
-  m_EditorClassIdentifier:
-  _gridConfig: {fileID: 11400000, guid: 5f71b998f4af0e94580eb7df2b5c3469, type: 2}
-  _settings: {fileID: 11400000, guid: bcd0015884c24a14b0795820611f87cc, type: 2}
+  m_EditorClassIdentifier: 
+  _winConditions:
+  - {fileID: 11400000, guid: f01c79a960d5fe743bcb41c327d99c16, type: 2}
+  - {fileID: 11400000, guid: c61a23b50d2c66446901976cb7c977e2, type: 2}
+  _lossConditions:
+  - {fileID: 11400000, guid: 4fafb48ab0ac7ad40bd8841914283d9a, type: 2}
+  _gridConfig: {fileID: 11400000, guid: e1dc49774bf6a424f941b9bc6de7343b, type: 2}
   _figuresConfig: {fileID: 11400000, guid: e24a99e518394ad5ae1b2bed1eba1b3d, type: 2}
+  _settings: {fileID: 11400000, guid: bcd0015884c24a14b0795820611f87cc, type: 2}

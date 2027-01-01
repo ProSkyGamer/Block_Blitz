@@ -1,7 +1,6 @@
 using System;
 using Runtime.UI;
 using Runtime.UI.Core;
-using Runtime.UI.Gameplay;
 using Runtime.UI.MainMenu;
 using Zenject;
 
@@ -11,12 +10,12 @@ namespace Runtime.MainMenu.Infrastructure.EntryPoint
     {
         public override void InstallBindings()
         {
-            Container.Bind<GameplayUIRoot>()
-                .FromComponentInNewPrefabResource("UI/Gameplay/GameplayUIRoot")
+            Container.Bind<MainMenuUIRoot>()
+                .FromComponentInNewPrefabResource("UI/MainMenu/MainMenuUIRoot")
                 .AsSingle();
             Container.Bind<MainMenuScreenView>()
                 .FromComponentInNewPrefabResource("UI/MainMenu/MainMenuScreenView")
-                .UnderTransform(context => context.Container.Resolve<GameplayUIRoot>().HUDLayer)
+                .UnderTransform(context => context.Container.Resolve<MainMenuUIRoot>().HUDLayer)
                 .AsSingle();
 
             Container.Bind<ViewFactory>().AsSingle();

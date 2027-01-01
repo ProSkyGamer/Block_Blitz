@@ -5,6 +5,7 @@ namespace Runtime.UI.Core
         public const string LevelsPopup = "LevelsPopup";
         public const string CurrencyView = "CurrencyView";
         public const string DoubleTextView = "DoubleTextView";
+        public const string ConditionRowView = "ConditionRowView";
         public const string DefeatPopup = "DefeatPopup";
         public const string WinPopup = "WinPopup";
         public const string ButtonView = "ButtonView";

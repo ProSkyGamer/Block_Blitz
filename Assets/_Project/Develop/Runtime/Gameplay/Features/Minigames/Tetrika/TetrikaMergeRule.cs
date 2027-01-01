@@ -16,15 +16,13 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
             { Vector2Int.down, Vector2Int.left, Vector2Int.right, Vector2Int.up };
 
         private readonly FigureData[] _tiers;
-        private readonly bool _shrink;
         private readonly Dictionary<Vector2Int, Figure> _owners = new();
         private readonly List<Figure> _locked = new();
         private readonly List<Figure> _working = new();
 
-        public TetrikaMergeRule(FiguresConfig config, GameType gameType)
+        public TetrikaMergeRule(FiguresConfig config)
         {
             _tiers = config.Figures.ToArray();
-            _shrink = gameType == GameType.TetrikaShrink;
         }
 
         public void OnGameStart(FigureBoard board)
@@ -156,24 +154,16 @@ namespace Runtime.Gameplay.Features.Minigames.Tetrika
                 Vacate(current);
                 Vacate(matched);
                 Figure replacement = null;
-                if (_shrink)
+                int next = Array.IndexOf(_tiers, current.Data) + 1;
+                if (next < _tiers.Length)
                 {
-                    FigureData single = new(FigureType.T, current.Data.Color, Vector2Int.one, new[] { Vector2Int.zero });
-                    replacement = new Figure(single, contact);
-                }
-                else
-                {
-                    int next = Array.IndexOf(_tiers, current.Data) + 1;
-                    if (next < _tiers.Length)
+                    replacement = PlaceUpgrade(board, _tiers[next], contact)
+                        ?? FitInsidePair(current, matched, _tiers[next], contact);
+                    if (replacement == null)
                     {
-                        replacement = PlaceUpgrade(board, _tiers[next], contact)
-                            ?? FitInsidePair(current, matched, _tiers[next], contact);
-                        if (replacement == null)
-                        {
-                            Occupy(current);
-                            Occupy(matched);
-                            continue;
-                        }
+                        Occupy(current);
+                        Occupy(matched);
+                        continue;
                     }
                 }
 

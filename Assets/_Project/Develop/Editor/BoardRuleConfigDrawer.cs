@@ -1,3 +1,4 @@
+using Runtime.Configs.Gameplay.Conditions;
 using Runtime.Configs.Gameplay.Rules;
 using UnityEditor;
 using UnityEngine;
@@ -5,6 +6,8 @@ using UnityEngine;
 namespace Editor
 {
     [CustomPropertyDrawer(typeof(BoardRuleConfig), true)]
+    [CustomPropertyDrawer(typeof(WinConditionConfig), true)]
+    [CustomPropertyDrawer(typeof(LossConditionConfig), true)]
     public class BoardRuleConfigDrawer : PropertyDrawer
     {
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
@@ -31,7 +34,13 @@ namespace Editor
                     }
 
                     row.xMin += 16;
-                    EditorGUI.ObjectField(row, property, typeof(BoardRuleConfig), GUIContent.none);
+                    var type = fieldInfo.FieldType;
+                    if (type.IsArray)
+                        type = type.GetElementType();
+                    else if (type.IsGenericType)
+                        type = type.GetGenericArguments()[0];
+
+                    EditorGUI.ObjectField(row, property, type, GUIContent.none);
                     if (property.isExpanded && property.objectReferenceValue != null)
                         DrawFields(property.objectReferenceValue, row, true);
                 }
@@ -61,7 +70,7 @@ namespace Editor
                 row.y = start + EditorGUIUtility.standardVerticalSpacing;
                 row.height = EditorGUIUtility.singleLineHeight;
                 if (draw)
-                    EditorGUI.LabelField(row, "This rule has no editable settings.", EditorStyles.miniLabel);
+                    EditorGUI.LabelField(row, "No editable settings.", EditorStyles.miniLabel);
             }
 
             if (draw)

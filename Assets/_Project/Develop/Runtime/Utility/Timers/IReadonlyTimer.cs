@@ -14,6 +14,7 @@ namespace Runtime.Utilities.Timers
         public bool IsRunning { get; }
         public bool IsFinished { get; }
         public bool IsEndless { get; }
+        public IReadonlyVariable<int> SecondsLeft { get; }
 
         public IReadonlyEvent<int> SecondPassed { get; }
         public IReadonlyEvent Finished { get; }

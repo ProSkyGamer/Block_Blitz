@@ -72,7 +72,12 @@ namespace Runtime.Gameplay.Features.Minigames
         {
             TetrikaSettingsConfig settings = config.Settings;
             Timer timer = new(settings.MaxGameTime, settings.IsEndlessTime);
-            List<IBoardRule> rules = new() { new TetrikaMergeRule(config.FiguresConfig, config.GameType) };
+            List<IBoardRule> rules = new()
+            {
+                config.GameType == GameType.TetrikaShrink
+                    ? new ShrinkOnColorMatchRule(1, settleAfterShrink: true)
+                    : new TetrikaMergeRule(config.FiguresConfig)
+            };
 
             _container.BindInstance(config);
             _container.BindInstance(settings);
@@ -97,16 +102,30 @@ namespace Runtime.Gameplay.Features.Minigames
             _container.Bind<FigureBoard>().AsSingle();
             _container.Bind<FigureSpawner>().AsSingle();
             _container.BindInterfacesAndSelfTo<BoardController>().AsSingle();
-            _container.Bind<IGameResult>().To<BoardResult>().AsSingle();
+            bool hasRewards = settings.Scoring.HasRewards(settings, canCombine);
+            ActiveBoardConditions conditions = new(config, settings, hasRewards);
+            _container.BindInstance(conditions);
+            _container.Bind<BoardConditionSet>().FromMethod(_ => CreateConditions(conditions)).AsSingle();
+            _container.Bind<IDisposable>().To<BoardConditionSet>().FromResolve();
+            _container.Bind<IGameResult>().FromResolveGetter<BoardConditionSet>(set => set.CreateResult()).AsSingle();
 
             if (settings.IsShowingGhost)
                 _container.BindInterfacesAndSelfTo<GhostFigure>().AsSingle().NonLazy();
 
-            if (settings.Scoring.HasRewards(settings, canCombine))
+            if (hasRewards)
             {
                 _container.BindInstance(settings.Scoring);
                 _container.BindInterfacesAndSelfTo<BoardScoreSystem>().AsSingle();
             }
+        }
+
+        private BoardConditionSet CreateConditions(ActiveBoardConditions conditions)
+        {
+            WinConditionFactory wins = conditions.WinConditions.Count > 0
+                ? _container.Instantiate<WinConditionFactory>() : null;
+            LossConditionFactory losses = conditions.LossConditions.Count > 0
+                ? _container.Instantiate<LossConditionFactory>() : null;
+            return new BoardConditionSet(conditions, wins, losses);
         }
     }
 }

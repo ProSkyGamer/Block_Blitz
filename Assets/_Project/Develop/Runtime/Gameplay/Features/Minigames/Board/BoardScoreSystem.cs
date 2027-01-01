@@ -22,7 +22,7 @@ namespace Runtime.Gameplay.Features.Minigames.Board
                 _subscriptions.Add(controller.SoftDropped.Subscribe(OnSoftDropped));
             if (rewards.HardDrop.IsActive)
                 _subscriptions.Add(controller.HardDropped.Subscribe(OnHardDropped));
-            if (rewards.FigureLanding.IsActive || (controller.DropOnly == false && rewards.FigureCombine.IsActive))
+            if (rewards.FigureLanding.IsActive || (controller.HasMergeRules == false && rewards.FigureCombine.IsActive))
                 _subscriptions.Add(controller.FigureLocked.Subscribe(OnFigureLocked));
             if (rewards.FigureCombine.IsActive && controller.HasMergeRules)
                 _subscriptions.Add(controller.FiguresMerged.Subscribe(OnFiguresMerged));

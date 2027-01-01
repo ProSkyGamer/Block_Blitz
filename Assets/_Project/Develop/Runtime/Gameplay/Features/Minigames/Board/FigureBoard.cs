@@ -20,7 +20,11 @@ namespace Runtime.Gameplay.Features.Minigames.Board
         private readonly ReactiveEvent _figureChanged = new();
 
         private readonly TilesGrid _grid;
+        private readonly GridConfig _gridConfig;
         private readonly WallKickTable _wallKicks = new();
+        private readonly ReactiveVariable<int> _clearedLines = new();
+        private readonly ReactiveVariable<int> _filledRequiredTiles = new();
+        private readonly ReactiveVariable<int> _filledForbiddenTiles = new();
 
         public IReadonlyEvent TilesChanged => _tilesChanged;
         public IReadonlyEvent FigureChanged => _figureChanged;
@@ -28,17 +32,31 @@ namespace Runtime.Gameplay.Features.Minigames.Board
         public Vector2Int Size => _grid.Size;
         public Figure ActiveFigure { get; private set; }
 
-        public int ClearedLines { get; private set; }
+        public IReadonlyVariable<int> ClearedLineCount => _clearedLines;
+        public IReadonlyVariable<int> FilledRequiredTileCount => _filledRequiredTiles;
+        public IReadonlyVariable<int> FilledForbiddenTileCount => _filledForbiddenTiles;
 
-        public FigureBoard(TilesGrid grid)
+        public int ClearedLines => _clearedLines.Value;
+
+        public int TotalRequiredTiles => _gridConfig.RequiredTiles.Count;
+        public int FilledRequiredTiles => _filledRequiredTiles.Value;
+        public int UnfilledRequiredTiles => TotalRequiredTiles - FilledRequiredTiles;
+
+        public int TotalForbiddenTiles => _gridConfig.ForbiddenTiles.Count;
+        public int FilledForbiddenTiles => _filledForbiddenTiles.Value;
+        public int UnfilledForbiddenTiles => TotalForbiddenTiles - FilledForbiddenTiles;
+
+        public FigureBoard(TilesGrid grid, GridConfig gridConfig)
         {
             _grid = grid;
+            _gridConfig = gridConfig;
+            UpdateTileCounts();
         }
 
         public void Reset()
         {
             ActiveFigure = null;
-            ClearedLines = 0;
+            _clearedLines.Value = 0;
             _grid.ResetGrid();
             NotifyFigureChanged();
         }
@@ -50,11 +68,15 @@ namespace Runtime.Gameplay.Features.Minigames.Board
 
         public void SetTileColor(Vector2Int position, TileColor color)
         {
+            bool occupied = GetTile(position)?.IsOccupied == true;
             _grid.SetColor(position, color);
+            if (occupied != (GetTile(position)?.IsOccupied == true))
+                UpdateTileCounts();
         }
 
         public void NotifyTilesChanged()
         {
+            UpdateTileCounts();
             _tilesChanged.Invoke();
         }
 
@@ -243,14 +265,37 @@ namespace Runtime.Gameplay.Features.Minigames.Board
                     y++;
                 }
 
-            ClearedLines += clearedCount;
+            _clearedLines.Value += clearedCount;
             NotifyTilesChanged();
+        }
+
+        public bool IsCellFilled(Vector2Int position)
+        {
+            return GetTile(position)?.IsOccupied == true && IsCellOccupiedByActiveFigure(position) == false;
         }
 
         public bool IsCellOccupiedByActiveFigure(Vector2Int position)
         {
             return ActiveFigure != null &&
                    ActiveFigure.Cells.Any(cell => cell + ActiveFigure.Position == position);
+        }
+
+        private void UpdateTileCounts()
+        {
+            _filledRequiredTiles.Value = CountFilledTiles(_gridConfig.RequiredTiles);
+            _filledForbiddenTiles.Value = CountFilledTiles(_gridConfig.ForbiddenTiles);
+        }
+
+        private int CountFilledTiles(IReadOnlyList<Vector2Int> positions)
+        {
+            int filled = 0;
+            for (int i = 0; i < positions.Count; i++)
+            {
+                if (IsCellFilled(positions[i]))
+                    filled++;
+            }
+
+            return filled;
         }
 
         private void ChangeFigure(Figure figure, Action callback)
@@ -272,7 +317,7 @@ namespace Runtime.Gameplay.Features.Minigames.Board
         private void NotifyFigureChanged()
         {
             _figureChanged.Invoke();
-            _tilesChanged.Invoke();
+            NotifyTilesChanged();
         }
 
         private bool IsLineFull(int y)

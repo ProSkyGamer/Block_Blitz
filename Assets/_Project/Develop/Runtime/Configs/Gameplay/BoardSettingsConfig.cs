@@ -16,11 +16,9 @@ namespace Runtime.Configs.Gameplay
         [field: SerializeField]
         public bool IsShowingGhost { get; private set; } = true;
 
-        [SerializeField, Min(0)] private int _targetScore = 500;
         [SerializeField] private BoardScoring _scoring = new();
 
         public float MaxGameTime => _maxGameTime;
-        public int TargetScore => _targetScore;
         public BoardScoring Scoring => _scoring;
         public abstract bool DropOnly { get; }
         public virtual bool IsDeletingLines => false;

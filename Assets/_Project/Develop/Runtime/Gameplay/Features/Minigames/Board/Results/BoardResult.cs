@@ -1,36 +1,38 @@
-using Runtime.Configs.Gameplay;
+using Runtime.Utility.Conditions;
 
 namespace Runtime.Gameplay.Features.Minigames.Board.Results
 {
     public class BoardResult : IGameResult
     {
-        private readonly BoardSettingsConfig _settings;
-        private readonly BoardScoreSystem _scoring;
+        private readonly ICondition[] _winConditions;
+        private readonly ICondition[] _lossConditions;
 
-        public BoardResult(BoardSettingsConfig settings, BoardScoreSystem scoring = null)
+        public BoardResult(ICondition[] winConditions, ICondition[] lossConditions)
         {
-            _settings = settings;
-            _scoring = scoring;
+            _winConditions = winConditions;
+            _lossConditions = lossConditions;
         }
 
-        public bool HasReachedTarget()
+        public bool IsWon()
         {
-            return _settings.TargetScore > 0 && _scoring != null && _scoring.Score.Value >= _settings.TargetScore;
+            foreach (ICondition condition in _winConditions)
+            {
+                if (condition.Evaluate() == false)
+                    return false;
+            }
+
+            return _winConditions.Length > 0;
         }
 
-        public virtual GameOverReason? CheckAfterFigure(FigureBoard board)
+        public bool IsLost()
         {
-            return HasReachedTarget() ? GameOverReason.Win : null;
-        }
+            foreach (ICondition condition in _lossConditions)
+            {
+                if (condition.Evaluate())
+                    return true;
+            }
 
-        public virtual GameOverReason? CheckOnSpawnBlocked(FigureBoard board)
-        {
-            return GameOverReason.Failed;
-        }
-
-        public virtual bool IsWinOnTimeOut(FigureBoard board)
-        {
-            return HasReachedTarget();
+            return false;
         }
     }
 }

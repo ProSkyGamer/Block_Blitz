@@ -139,6 +139,7 @@ GameObject:
   - component: {fileID: 8814762318162507435}
   - component: {fileID: 4714446255343027953}
   - component: {fileID: 4788979306673704901}
+  - component: {fileID: 7644520274924415672}
   m_Layer: 5
   m_Name: RecordValue
   m_TagString: Untagged
@@ -195,8 +196,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "60 \u0441\u0435\u043A."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d1cc054cff5dda646aee48674fbbbd2a, type: 2}
-  m_sharedMaterial: {fileID: 6959326209925548567, guid: d1cc054cff5dda646aee48674fbbbd2a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b6dbb9a6deee7a64f9ff5673c5e1cbe3, type: 2}
+  m_sharedMaterial: {fileID: 6826829531032316224, guid: b6dbb9a6deee7a64f9ff5673c5e1cbe3, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -223,9 +224,9 @@ MonoBehaviour:
   m_fontSize: 25
   m_fontSizeBase: 25
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 12
+  m_fontSizeMax: 25
   m_fontStyle: 33
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -256,7 +257,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 2, y: 0, z: 2, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -329,8 +330,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Player name
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d1cc054cff5dda646aee48674fbbbd2a, type: 2}
-  m_sharedMaterial: {fileID: 6959326209925548567, guid: d1cc054cff5dda646aee48674fbbbd2a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b6dbb9a6deee7a64f9ff5673c5e1cbe3, type: 2}
+  m_sharedMaterial: {fileID: 6826829531032316224, guid: b6dbb9a6deee7a64f9ff5673c5e1cbe3, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -357,9 +358,9 @@ MonoBehaviour:
   m_fontSize: 25
   m_fontSizeBase: 25
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 12
+  m_fontSizeMax: 25
   m_fontStyle: 33
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
@@ -390,9 +391,22 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 2, y: 0, z: 2, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7644520274924415672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8205608892561602359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb323cd605de4bec9dcb95d05a9e4cb3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _numberFont: {fileID: 11400000, guid: c575de08183f3164fb2a3832f476bee0, type: 2}

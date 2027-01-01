@@ -71,8 +71,8 @@ namespace Runtime.Gameplay.Features.Minigames.Board
 
         public void Start()
         {
-            _started.Invoke();
             _board.Reset();
+            _started.Invoke();
             _spawner.Reset();
             _isActive = true;
 

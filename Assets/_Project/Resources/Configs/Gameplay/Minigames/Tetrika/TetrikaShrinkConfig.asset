@@ -11,8 +11,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 90cc0bd4226f4c2660a4f27502631710, type: 3}
   m_Name: TetrikaShrinkConfig
-  m_EditorClassIdentifier:
-  _gridConfig: {fileID: 11400000, guid: 5f71b998f4af0e94580eb7df2b5c3469, type: 2}
-  _settings: {fileID: 11400000, guid: e1962b7e93f5fff223cd559270f1711b, type: 2}
+  m_EditorClassIdentifier: 
+  _winConditions:
+  - {fileID: 11400000, guid: c61a23b50d2c66446901976cb7c977e2, type: 2}
+  _lossConditions:
+  - {fileID: 11400000, guid: 58d2b98d84398a4419d58b03748cecc0, type: 2}
+  _gridConfig: {fileID: 11400000, guid: e1dc49774bf6a424f941b9bc6de7343b, type: 2}
   _figuresConfig: {fileID: 11400000, guid: 931016a17748230d008a3c829988c6b9, type: 2}
+  _settings: {fileID: 11400000, guid: e1962b7e93f5fff223cd559270f1711b, type: 2}
   _shrinkOnMatch: 1
